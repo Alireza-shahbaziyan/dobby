@@ -1,195 +1,200 @@
-# Dobby
+<div dir="rtl" align="right">
 
-Dobby (دابی) is a production-ready administration dashboard for the **VeriDoc**
-(وری‌داک) identity verification API. It provides cookie-based administrator
-authentication, portrait detector threshold management, portrait preview and
-verification, and document verification with trusted reference data.
+# دابی
 
-The application is a client-side SolidJS 2.0 single-page application built with
-Vite. The interface is **Persian (Farsi) only and RTL-first**, using the local
-Pofak typeface, Persian numerals, and Persian calendar dates. All data comes from
-the live VeriDoc API; no fake analytics or mock data are used in
-production-facing features.
+دابی یک داشبورد مدیریتی آمادهٔ تولید برای سرویس اعتبارسنجی هویت **وری‌داک** است.
+این برنامه احراز هویت مدیر مبتنی بر کوکی، مدیریت آستانه‌های تشخیص پرتره،
+پیش‌نمایش و بررسی پرتره و اعتبارسنجی مدارک همراه با اطلاعات مرجع مورد اعتماد را
+فراهم می‌کند.
 
-## Features
+این برنامه یک اپلیکیشن تک‌صفحه‌ای سمت کلاینت با SolidJS 2.0 است که با Vite ساخته
+می‌شود. رابط کاربری **فقط فارسی و راست‌به‌چپ (RTL)** است و از قلم محلی Pofak،
+ارقام فارسی و تاریخ‌های تقویم شمسی استفاده می‌کند. همهٔ داده‌ها از سرویس زندهٔ
+وری‌داک دریافت می‌شوند و در قابلیت‌های واقعی محصول از آمار جعلی یا دادهٔ آزمایشی
+استفاده نمی‌شود.
 
-- **Cookie-based authentication**
-  - Sign in with username and password against `POST /v1/auth/login`.
-  - Session restoration on reload via `GET /v1/auth/me`.
-  - HttpOnly cookie sessions — credentials and tokens are never stored in
-    `localStorage`, and the cookie is never read from JavaScript.
-  - Protected routes with redirect back to the requested page after login.
-  - Automatic handling of expired sessions and HTTP 401 responses.
-  - Logout via `POST /v1/auth/logout`.
-- **Overview**
-  - Navigation cards for every workspace and a summary of the current admin
-    session, API base URL, and backend verification status.
-- **Portrait Settings**
-  - Displays and edits all eight portrait detector thresholds with sliders and
-    numeric inputs, documented limits, and backend defaults.
-  - Per-field reset to the backend default, discard local edits, and a confirmed
-    backend reset to defaults.
-  - Version-based optimistic concurrency: saves include the loaded version,
-    HTTP 409 conflicts are surfaced clearly, never silently overwritten, and the
-    admin can reload the latest settings.
-  - Unsaved-change protection for in-app navigation and browser unload.
-- **Portrait Preview**
-  - Uploads one JPEG/PNG image (max 10 MB) with client-side type and size
-    validation and an image preview.
-  - Optional temporary threshold overrides sent as a JSON string; the preview
-    never persists or applies configuration changes.
-- **Portrait Verification**
-  - Submits one image to `POST /v1/portrait` using the active saved thresholds.
-  - Shows `has_portrait`, face confidence, and readable rejection reasons.
-- **Document Verification**
-  - Uploads one to five document images (JPEG/PNG, max 10 MB each) and builds the
-    `reference` JSON string from validated identity fields.
-  - Displays the complete verification response: overall decision, request ID,
-    per-document type, confidence, decision, and field results.
-  - Clearly communicates the current backend limitation: the endpoint is a stub
-    that validates requests and always returns `uncertain`.
-- **Persian localization, RTL & typography**
-  - Persian-only interface (no language switcher): all labels, navigation,
-    buttons, placeholders, validation messages, notifications, dialogs, loading
-    and error states are in Persian.
-  - Global `<html lang="fa" dir="rtl">`; RTL-aware logical layout utilities,
-    right-side desktop sidebar, RTL mobile drawer, mirrored directional icons
-    only, and `<bdi dir="ltr">` isolation for technical strings.
-  - Local **Pofak** font family (`src/styles/Pofak`) loaded via `@font-face`
-    with eight weights; no external font download.
-  - User-facing numbers, confidence percentages, and dates use
-    `Intl.NumberFormat('fa-IR')` / the Persian calendar; values sent to the API
-    remain standard numeric/ASCII values.
-- **Three complete themes**
-  - Light (روشن), Dark (تیره), and Chocolate (شکلاتی) themes implemented with
-    CSS variables, persisted in `localStorage`, defaulting to Light for
-    first-time visitors. All themes share the same semantic tokens and Persian
-    typography.
-- **Responsive, accessible UI**
-  - Custom Tailwind CSS 4 component system with semantic HTML, keyboard-friendly
-    controls, focus rings, accessible dialogs, and toast notifications.
-  - Desktop sidebar and RTL mobile navigation drawer.
+## قابلیت‌ها
 
-## Technology Stack
+- **احراز هویت مبتنی بر کوکی**
+  - ورود با نام کاربری و رمز عبور از طریق `POST /v1/auth/login`.
+  - بازیابی نشست هنگام بارگذاری مجدد از طریق `GET /v1/auth/me`.
+  - نشست‌های کوکی `HttpOnly`؛ اطلاعات ورود و توکن‌ها هرگز در `localStorage`
+    ذخیره نمی‌شوند و کوکی هرگز از جاوااسکریپت خوانده نمی‌شود.
+  - مسیرهای محافظت‌شده با هدایت مجدد به صفحهٔ درخواستی پس از ورود.
+  - مدیریت خودکار نشست‌های منقضی‌شده و پاسخ‌های HTTP 401.
+  - خروج از حساب از طریق `POST /v1/auth/logout`.
+- **نمای کلی**
+  - کارت‌های ناوبری برای همهٔ بخش‌ها و خلاصه‌ای از نشست مدیر فعلی، نشانی پایهٔ
+    API و وضعیت خط پردازش اعتبارسنجی سرور.
+- **تنظیمات پرتره**
+  - نمایش و ویرایش هر هشت آستانهٔ تشخیص پرتره با لغزنده و ورودی عددی، محدوده‌های
+    مستند و پیش‌فرض‌های سرور.
+  - بازنشانی هر فیلد به پیش‌فرض سرور، لغو ویرایش‌های محلی و بازنشانی تأییدشدهٔ
+    سرور به پیش‌فرض‌ها.
+  - کنترل هم‌زمانی نسخه‌محور: ذخیره شامل نسخهٔ بارگذاری‌شده است، تداخل‌های HTTP
+    409 به‌وضوح نمایش داده می‌شوند و هرگز بی‌صدا بازنویسی نمی‌شوند؛ مدیر می‌تواند
+    جدیدترین تنظیمات را دوباره بارگذاری کند.
+  - محافظت از تغییرات ذخیره‌نشده هنگام جابه‌جایی در برنامه و بستن یا بارگذاری
+    مجدد مرورگر.
+- **پیش‌نمایش پرتره**
+  - بارگذاری یک تصویر JPEG یا PNG (حداکثر ۱۰ مگابایت) با اعتبارسنجی نوع و حجم در
+    سمت کلاینت و نمایش پیش‌نمایش تصویر.
+  - بازنویسی‌های موقت اختیاری آستانه‌ها که به‌صورت رشتهٔ JSON ارسال می‌شوند؛
+    پیش‌نمایش هرگز تغییری ذخیره یا اعمال نمی‌کند.
+- **بررسی پرتره**
+  - ارسال یک تصویر به `POST /v1/portrait` با آستانه‌های ذخیره‌شدهٔ فعال.
+  - نمایش `has_portrait`، اطمینان تشخیص چهره و دلایل رد به زبان خوانا.
+- **اعتبارسنجی مدارک**
+  - بارگذاری یک تا پنج تصویر مدرک (JPEG یا PNG، هر کدام حداکثر ۱۰ مگابایت) و ساخت
+    رشتهٔ JSON فیلد `reference` از اطلاعات هویتی اعتبارسنجی‌شده.
+  - نمایش کامل پاسخ اعتبارسنجی: تصمیم کلی، شناسهٔ درخواست، نوع سند، اطمینان،
+    تصمیم و نتایج فیلدها برای هر سند.
+  - اعلام شفاف محدودیت فعلی سرور: این نقطهٔ پایانی یک نمونهٔ آزمایشی (stub) است
+    که درخواست را اعتبارسنجی می‌کند و همیشه `uncertain` برمی‌گرداند.
+- **بومی‌سازی فارسی، RTL و تایپوگرافی**
+  - رابط کاربری فقط فارسی (بدون تغییردهندهٔ زبان): همهٔ برچسب‌ها، ناوبری،
+    دکمه‌ها، راهنمای فیلدها، پیام‌های اعتبارسنجی، اعلان‌ها، دیالوگ‌ها و حالت‌های
+    بارگذاری و خطا فارسی هستند.
+  - `<html lang="fa" dir="rtl">` در سطح سراسری؛ استفاده از ویژگی‌های منطقی چیدمان
+    سازگار با RTL، نوار کناری سمت راست در دسکتاپ، کشوی موبایل راست‌چین، آینه‌کردن
+    فقط آیکون‌های جهت‌دار و جداسازی رشته‌های فنی با `<bdi dir="ltr">`.
+  - قلم محلی **Pofak** (`src/styles/Pofak`) با هشت وزن از طریق `@font-face` و
+    بدون دانلود قلم خارجی.
+  - اعداد، درصدهای اطمینان و تاریخ‌های قابل مشاهده برای کاربر با
+    `Intl.NumberFormat('fa-IR')` و تقویم شمسی قالب‌بندی می‌شوند؛ مقادیر ارسالی به
+    API همچنان مقادیر عددی/ASCII استاندارد باقی می‌مانند.
+- **سه پوستهٔ کامل**
+  - پوسته‌های روشن، تیره و شکلاتی با متغیرهای CSS پیاده‌سازی شده‌اند، در
+    `localStorage` ذخیره می‌شوند و برای بازدیدکنندهٔ نخستین بار پوستهٔ روشن
+    پیش‌فرض است. هر سه پوسته از توکن‌های معنایی و تایپوگرافی فارسی یکسانی
+    استفاده می‌کنند.
+- **رابط واکنش‌گرا و دسترس‌پذیر**
+  - سیستم مؤلفه‌های سفارشی مبتنی بر Tailwind CSS 4 با HTML معنایی، کنترل‌های
+    صفحه‌کلیدپسند، حلقه‌های فوکوس، دیالوگ‌های دسترس‌پذیر و اعلان‌های Toast.
+  - نوار کناری دسکتاپ و کشوی ناوبری راست‌چین در موبایل.
 
-- [SolidJS 2.0](https://v2.solidjs.com/) (`solid-js`, `@solidjs/web`)
+## پشتهٔ فناوری
+
+- [SolidJS 2.0](https://v2.solidjs.com/) (`solid-js`، `@solidjs/web`)
 - `@solidjs/router` 2.0
 - `@solidjs/meta` 2.0
-- TypeScript 7 (strict)
+- TypeScript 7 (سخت‌گیرانه)
 - Vite 8
 - Tailwind CSS 4
-- Local Pofak Persian font (`src/styles/Pofak/*.ttf`, bundled by Vite)
-- Zod 4 for runtime schema validation
+- قلم محلی فارسی Pofak (`src/styles/Pofak/*.ttf` که توسط Vite بسته‌بندی می‌شود)
+- Zod 4 برای اعتبارسنجی زمان اجرای اسکیماها
 - Vitest 5 + `@solidjs/testing-library` + `@testing-library/jest-dom`
-- Oxlint with `eslint-plugin-solid` (Solid 2 config)
-- Bun for package management
+- Oxlint همراه با `eslint-plugin-solid` (پیکربندی Solid 2)
+- Bun برای مدیریت بسته‌ها
 
-## Prerequisites
+## پیش‌نیازها
 
-- [Bun](https://bun.sh/) 1.4 or newer
-- Node.js 22.12 or newer (required by `@solidjs/vite-plugin`)
-- Network access to the VeriDoc API (`https://veridoc.ruff.ir`) or your own
-  deployment of it
+- [Bun](https://bun.sh/) نسخهٔ 1.4 یا جدیدتر
+- Node.js نسخهٔ 22.12 یا جدیدتر (مورد نیاز `@solidjs/vite-plugin`)
+- دسترسی شبکه به سرویس وری‌داک (`https://veridoc.ruff.ir`) یا استقرار اختصاصی
+  خود شما از آن
 
-## Installation
+## نصب
 
 ```bash
 bun install
 cp .env.example .env
 ```
 
-Edit `.env` if you need a different API base URL:
+در صورت نیاز به نشانی پایهٔ متفاوت برای API، فایل `.env` را ویرایش کنید:
 
 ```env
 VITE_API_BASE_URL=https://veridoc.ruff.ir
 ```
 
-Only public, non-secret configuration belongs in `VITE_` variables because Vite
-inlines them into the client bundle. Never put passwords, tokens, or other
-secrets in `VITE_` variables.
+فقط پیکربندی عمومی و غیرمحرمانه در متغیرهای `VITE_` قرار می‌گیرد، زیرا Vite
+آن‌ها را در بستهٔ کلاینت درج می‌کند. هرگز رمز عبور، توکن یا سایر اطلاعات محرمانه
+را در متغیرهای `VITE_` قرار ندهید.
 
-The base URL is validated at application startup. If it is missing or invalid,
-the application displays a configuration error screen instead of attempting API
-requests.
+نشانی پایه هنگام راه‌اندازی برنامه اعتبارسنجی می‌شود. اگر مقدار آن وجود نداشته
+یا نامعتبر باشد، برنامه به‌جای تلاش برای فراخوانی API صفحهٔ خطای پیکربندی را
+نمایش می‌دهد.
 
-## Development Commands
+## دستورات توسعه
 
-| Command                 | Description                                                        |
-| ----------------------- | ------------------------------------------------------------------ |
-| `bun run dev`           | Start the Vite dev server at `http://localhost:3000`               |
-| `bun run build`         | Build the static client to `dist/client`                           |
-| `bun run serve`         | Preview the production build locally                                |
-| `bun run test`          | Run the Vitest suite once                                           |
-| `bun run test:watch`    | Run Vitest in watch mode                                            |
-| `bun run typecheck`     | Type-check the project with `tsc --noEmit`                         |
-| `bun run lint`          | Lint `src` with Oxlint and the Solid 2 rules                        |
+| دستور | توضیح |
+| --- | --- |
+| `bun run dev` | اجرای سرور توسعهٔ Vite روی `http://localhost:3000` |
+| `bun run build` | ساخت نسخهٔ استاتیک کلاینت در `dist/client` |
+| `bun run serve` | پیش‌نمایش نسخهٔ تولیدی به‌صورت محلی |
+| `bun run test` | اجرای یک‌بارهٔ مجموعهٔ تست‌های Vitest |
+| `bun run test:watch` | اجرای Vitest در حالت پایش |
+| `bun run typecheck` | بررسی نوع‌ها با `tsc --noEmit` |
+| `bun run lint` | لینت پوشهٔ `src` با Oxlint و قواعد Solid 2 |
 
-The backend CORS configuration allows the development origins
-`http://localhost:3000` (the configured Vite port), `localhost:5173`–`5175`, and
-their `127.0.0.1` equivalents. Keep the dev server on port `3000` or use one of
-the listed origins.
+پیکربندی CORS سرور، مبدأهای توسعهٔ `http://localhost:3000` (درگاه تنظیم‌شدهٔ
+Vite)، `localhost:5173`–`5175` و معادل‌های `127.0.0.1` آن‌ها را مجاز می‌کند. سرور
+توسعه را روی درگاه `3000` نگه دارید یا از یکی از مبدأهای مجاز فهرست‌شده استفاده
+کنید.
 
-## Environment Configuration
+## پیکربندی محیط
 
-See `.env.example`:
+نمونه را در `.env.example` ببینید:
 
 ```env
 VITE_API_BASE_URL=https://veridoc.ruff.ir
 ```
 
-`src/lib/config.ts` parses and validates the value: it must be an absolute
-`http` or `https` URL without a query string or hash. Trailing slashes are
-removed. The parsed value is used as the base for all API requests.
+فایل `src/lib/config.ts` مقدار را تجزیه و اعتبارسنجی می‌کند: باید یک نشانی مطلق
+`http` یا `https` بدون رشتهٔ پرس‌وجو یا hash باشد. اسلش‌های انتهایی حذف می‌شوند.
+مقدار تجزیه‌شده به‌عنوان پایهٔ همهٔ درخواست‌های API استفاده می‌شود.
 
-## Available Features
+## قابلیت‌های موجود
 
-| Route                     | Feature              | Backend endpoint(s)                                              |
-| ------------------------- | -------------------- | ---------------------------------------------------------------- |
-| `/login`                  | Sign in              | `POST /v1/auth/login`, session check via `GET /v1/auth/me`       |
-| `/`                       | Overview             | —                                                                 |
-| `/portrait/settings`      | Portrait Settings    | `GET/PUT /v1/admin/portrait/settings`, `POST .../settings/reset` |
-| `/portrait/preview`       | Portrait Preview     | `POST /v1/admin/portrait/preview`                                 |
-| `/portrait/verification`  | Portrait Verification| `POST /v1/portrait`                                               |
-| `/documents/verification` | Document Verification| `POST /v1/verify`                                                 |
+| مسیر | قابلیت | نقاط پایانی سرور |
+| --- | --- | --- |
+| `/login` | ورود | `POST /v1/auth/login`، بررسی نشست با `GET /v1/auth/me` |
+| `/` | نمای کلی | — |
+| `/portrait/settings` | تنظیمات پرتره | `GET/PUT /v1/admin/portrait/settings`، `POST .../settings/reset` |
+| `/portrait/preview` | پیش‌نمایش پرتره | `POST /v1/admin/portrait/preview` |
+| `/portrait/verification` | بررسی پرتره | `POST /v1/portrait` |
+| `/documents/verification` | اعتبارسنجی مدارک | `POST /v1/verify` |
 
-All routes except `/login` are protected. Unauthenticated visitors are
-redirected to `/login?redirect=...`.
+همهٔ مسیرها به‌جز `/login` محافظت‌شده هستند. بازدیدکنندهٔ احراز هویت‌نشده به
+`/login?redirect=...` هدایت می‌شود.
 
-## Build and Deployment
+## ساخت و استقرار
 
 ```bash
 bun run build
 ```
 
-`vite build` emits a purely static site to `dist/client` (the prerendered HTML
-shell, hashed assets, and `index.html`). Deploy `dist/client` to any static host
-that serves the SPA fallback (`index.html`) for unknown paths, with HTTPS in
-production so the API's `Secure` session cookie works.
+`vite build` یک سایت کاملاً استاتیک در `dist/client` تولید می‌کند (پوستهٔ HTML
+پیش‌رندر شده، دارایی‌های هش‌دار و `index.html`). پوشهٔ `dist/client` را روی هر
+میزبان استاتیکی که بازگشت SPA (`index.html`) را برای مسیرهای ناشناخته ارائه
+می‌دهد مستقر کنید و در محیط تولید از HTTPS استفاده نمایید تا کوکی نشست `Secure`
+سرویس کار کند.
 
-The frontend does not define or set authentication cookies; the VeriDoc API owns
-the session cookie and CORS allowlist. In production, serve the app from one of
-the origins allowed by the backend's `CORS_ALLOW_ORIGINS`.
+فرانت‌اند کوکی احراز هویت را تعریف یا تنظیم نمی‌کند؛ کوکی نشست و فهرست مجاز CORS
+متعلق به سرویس وری‌داک است. در محیط تولید، برنامه را از یکی از مبدأهای مجاز در
+`CORS_ALLOW_ORIGINS` سرور ارائه دهید.
 
-## Backend Limitations
+## محدودیت‌های سرور
 
-- **Document verification is currently a stub.** `POST /v1/verify` validates
-  images and reference data, then always returns `decision: "uncertain"` with
-  `document_type: "unknown"` and empty `fields`. The UI presents this as an
-  informational limitation, not an error.
-- **No registration endpoint exists.** Admin accounts are provisioned by the
-  backend; Dobby intentionally provides only a sign-in page.
-- **Portrait checks depend on the active backend detector configuration.** The
-  active thresholds can be viewed and changed in Portrait Settings.
+- **اعتبارسنجی مدارک در حال حاضر یک نمونهٔ آزمایشی (stub) است.** نقطهٔ پایانی
+  `POST /v1/verify` تصاویر و اطلاعات مرجع را اعتبارسنجی می‌کند و سپس همیشه با
+  `decision: "uncertain"`، `document_type: "unknown"` و `fields` خالی پاسخ
+  می‌دهد. رابط کاربری این محدودیت را به‌عنوان رفتار مورد انتظار و نه خطا نمایش
+  می‌دهد.
+- **هیچ نقطهٔ پایانی ثبت‌نام وجود ندارد.** حساب‌های مدیر توسط سرور ایجاد
+  می‌شوند؛ دابی به‌طور عمدی فقط صفحهٔ ورود را ارائه می‌کند.
+- **بررسی پرتره به پیکربندی فعال تشخیص‌دهنده در سرور وابسته است.** آستانه‌های فعال
+  را می‌توان در صفحهٔ «تنظیمات پرتره» مشاهده و تغییر داد.
 
-## Documentation
+## مستندات
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — application architecture,
-  directory structure, state management, API client, authentication flow, and
-  routing.
-- [`docs/API.md`](docs/API.md) — VeriDoc API reference used by the frontend,
-  including schemas, multipart conventions, error handling, and version
-  conflicts.
-- [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) — themes, design tokens,
-  typography, spacing, and component/interaction conventions.
-- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — development workflow, code
-  conventions, testing, linting, and build/deployment guidance.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — معماری برنامه، ساختار پوشه‌ها،
+  مدیریت وضعیت، کلاینت API، جریان احراز هویت و مسیریابی.
+- [`docs/API.md`](docs/API.md) — مرجع API وری‌داک مورد استفادهٔ فرانت‌اند شامل
+  اسکیماها، قراردادهای multipart، مدیریت خطا و تداخل نسخه.
+- [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) — پوسته‌ها، توکن‌های طراحی،
+  تایپوگرافی، فاصله‌گذاری و قراردادهای مؤلفه‌ها و تعامل.
+- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — گردش کار توسعه، قراردادهای کد،
+  تست، لینت و راهنمای ساخت و استقرار.
+
+</div>

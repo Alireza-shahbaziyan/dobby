@@ -1,6 +1,8 @@
-# Development Guide
+<div dir="rtl" align="right">
 
-## Getting Started
+# راهنمای توسعه
+
+## شروع کار
 
 ```bash
 bun install
@@ -8,39 +10,40 @@ cp .env.example .env
 bun run dev
 ```
 
-The Vite dev server listens on `http://localhost:3000` (see `vite.config.ts`).
-This origin is allowed by the VeriDoc API's development CORS configuration,
-along with ports 5173–5175 and the matching `127.0.0.1` origins. Cross-origin
-cookies work with `credentials: 'include'`; if requests fail with CORS or 401
-errors, confirm the browser origin is in the backend's allowlist and that you
-are using the API over HTTPS as configured.
+سرور توسعهٔ Vite روی `http://localhost:3000` گوش می‌دهد (به `vite.config.ts`
+نگاه کنید). این مبدأ در پیکربندی CORS محیط توسعهٔ سرویس وری‌داک مجاز است، همراه با
+درگاه‌های 5173–5175 و معادل‌های `127.0.0.1` آن‌ها. کوکی‌های cross-origin با
+`credentials: 'include'` کار می‌کنند؛ اگر درخواست‌ها با خطای CORS یا 401 شکست
+خوردند، مطمئن شوید مبدأ مرورگر در فهرست مجاز سرور است و API بر اساس پیکربندی روی
+HTTPS اجرا می‌شود.
 
-## Commands
+## دستورات
 
-| Command | Purpose |
+| دستور | کاربرد |
 | --- | --- |
-| `bun run dev` | Start Vite dev server with HMR and Solid diagnostics on port 3000 |
-| `bun run build` | Build static production client to `dist/client` |
-| `bun run serve` | Preview the production build locally |
-| `bun run test` | Run all Vitest tests once (`vitest run`) |
-| `bun run test:watch` | Run Vitest in watch mode |
-| `bun run typecheck` | Run strict TypeScript checking (`tsc --noEmit`) |
-| `bun run lint` | Run Oxlint with `eslint-plugin-solid` v2 rules |
+| `bun run dev` | اجرای سرور توسعهٔ Vite با HMR و تشخیص‌های Solid روی درگاه 3000 |
+| `bun run build` | ساخت کلاینت استاتیک تولیدی در `dist/client` |
+| `bun run serve` | پیش‌نمایش نسخهٔ تولیدی به‌صورت محلی |
+| `bun run test` | اجرای یک‌بارهٔ همهٔ تست‌های Vitest (`vitest run`) |
+| `bun run test:watch` | اجرای Vitest در حالت پایش |
+| `bun run typecheck` | بررسی سخت‌گیرانهٔ TypeScript (`tsc --noEmit`) |
+| `bun run lint` | اجرای Oxlint با قواعد Solid نسخهٔ 2 (`eslint-plugin-solid`) |
 
-## Development Workflow
+## گردش کار توسعه
 
-1. Create/update types and Zod schemas in the feature's `*.types.ts` or
-   `*.schema.ts`.
-2. Add or update service functions in `*.service.ts`, using the shared
-   `apiClient` and response schemas.
-3. Put stateful business logic in a store factory (`*.store.ts`) with signals
-   and memos; keep components focused on rendering and event dispatch.
-4. Build UI with existing primitives from `src/components/ui` and semantic theme
-   tokens. Add reusable primitives there rather than duplicating styles.
-5. Add or update tests alongside the changed module and run the verification
-   commands below.
+1. نوع‌ها و اسکیماهای Zod را در `*.types.ts` یا `*.schema.ts` قابلیت ایجاد یا
+   به‌روزرسانی کنید.
+2. توابع سرویس را در `*.service.ts` با استفاده از `apiClient` مشترک و اسکیماهای
+   پاسخ اضافه یا ویرایش کنید.
+3. منطق کسب‌وکار دارای وضعیت را در کارخانهٔ store (`*.store.ts`) با سیگنال‌ها و
+   memoها قرار دهید؛ مؤلفه‌ها را متمرکز بر رندر و ارسال رویداد نگه دارید.
+4. رابط کاربری را با عناصر اولیهٔ موجود در `src/components/ui` و توکن‌های معنایی
+   پوسته بسازید. عناصر قابل استفادهٔ مجدد را همان‌جا اضافه کنید، نه با تکرار
+   استایل‌ها.
+5. تست‌ها را کنار ماژول تغییر‌یافته اضافه یا به‌روزرسانی کنید و دستورهای بررسی زیر
+   را اجرا نمایید.
 
-### Verification before completion
+### بررسی پیش از پایان کار
 
 ```bash
 bun run lint
@@ -48,226 +51,230 @@ bun run test
 bun run build
 ```
 
-`bun run typecheck` is also recommended; the project is strict TypeScript with no
-`any`.
+اجرای `bun run typecheck` نیز توصیه می‌شود؛ پروژه TypeScript سخت‌گیرانه و بدون
+`any` است.
 
-## Code Conventions
+## قراردادهای کد
 
-### SolidJS 2.0 rules
+### قواعد SolidJS 2.0
 
-This project uses SolidJS 2.0 (`solid-js` 2.0.6, `@solidjs/web` 2.0.6,
-`@solidjs/router` 2.0.1). Do not apply Solid 1.x or React patterns:
+این پروژه از SolidJS 2.0 استفاده می‌کند (`solid-js` 2.0.6، `@solidjs/web` 2.0.6،
+`@solidjs/router` 2.0.1). الگوهای Solid 1.x یا React را به کار نبرید:
 
-- **Props are read, not destructured.** Use `props.name` in JSX; at call sites
-  pass values (`value={count()}`), not accessors, unless an API explicitly takes
-  an accessor (e.g. `useLinkState(() => props.href)`).
-- **`createEffect` takes two functions** `(compute, apply)` or an options
-  object (`{ effect, error }`); the single-argument 1.x form does not exist.
-- **Lifecycle setup uses `onSettled`** returning a cleanup callback; `onCleanup`
-  is for reactive computations/library code.
-- **Control flow uses `Show`, `Switch`/`Match`, `For`, `Loading`, `Errored`,
-  `Repeat`, `Reveal`** from Solid, and `Portal`, `dynamic`, `Dynamic` from
-  `@solidjs/web`. `Index`, `Suspense`, `ErrorBoundary`, `mergeProps`,
-  `splitProps`, `onMount`, `classList`, `use:` directives, and `solid-js/store`
-  imports do not exist in the 2.0 API used here.
-- **Stores** use the draft-style setter from `solid-js` (`setStore(s => { ... })`)
-  if a store is introduced; current feature state uses signals/memos.
-- **Signals read after write lag until flush.** Code that performs multiple
-  sequential updates in one turn uses functional updaters
-  (`setDraft(current => ...)`). In tests call `flush()` before asserting on
-  signal updates.
-- **Write from event handlers, `onSettled`, or async actions**, not component
-  bodies or memo/effect compute functions.
-- **Props/attributes**: lowercase HTML attributes (`tabindex`, `autocomplete`,
-  `maxlength`), camelCase event handlers (`onClick`, `onInput`, `onKeyDown`),
-  `class` instead of `className`, and array/object `class` forms for conditional
-  styling.
-- **Avoid early returns in components** when reactive values are involved; use
-  `<Show>`, `<Switch>`, or helper components (`eslint-plugin-solid` enforces
-  this as a warning).
-- **Portals** must be tested via `within(baseElement)` because portal content
-  mounts under `document.body`, outside the render container.
+- **پراپ‌ها خوانده می‌شوند، تجزیه (destructure) نمی‌شوند.** در JSX از `props.name`
+  استفاده کنید؛ در محل فراخوانی مقدار بدهید (`value={count()}`)، نه accessor،
+  مگر اینکه API به‌صراحت accessor بگیرد (مثلاً `useLinkState(() => props.href)`).
+- **`createEffect` دو تابع می‌گیرد** `(compute, apply)` یا یک شیء گزینه‌ها
+  (`{ effect, error }`)؛ شکل تک‌آرگومانی Solid 1.x وجود ندارد.
+- **راه‌اندازی چرخهٔ حیات از `onSettled` استفاده می‌کند** و تابع پاک‌سازی برمی‌گرداند؛
+  `onCleanup` برای محاسبات واکنشی/کد کتابخانه است.
+- **کنترل جریان** از `Show`، `Switch`/`Match`، `For`، `Loading`، `Errored`،
+  `Repeat` و `Reveal` از Solid و `Portal`، `dynamic` و `Dynamic` از
+  `@solidjs/web` استفاده می‌کند. `Index`، `Suspense`، `ErrorBoundary`،
+  `mergeProps`، `splitProps`، `onMount`، `classList`، دستورهای `use:` و ورودهای
+  `solid-js/store` در API نسخهٔ 2.0 مورد استفادهٔ اینجا وجود ندارند.
+- **Storeها** در صورت معرفی از setter سبک پیش‌نویس `solid-js`
+  (`setStore(s => { ... })`) استفاده می‌کنند؛ وضعیت فعلی قابلیت‌ها با
+  سیگنال/memo پیاده‌سازی شده است.
+- **خواندن سیگنال پس از نوشتن تا flush عقب است.** کدی که چند به‌روزرسانی پیاپی در
+  یک نوبت انجام می‌دهد از به‌روزرسان تابعی (`setDraft(current => ...)`) استفاده
+  می‌کند. در تست‌ها پیش از بررسی به‌روزرسانی سیگنال‌ها `flush()` را صدا بزنید.
+- **نوشتن از رویدادگردان‌ها، `onSettled` یا کنش‌های async** انجام می‌شود، نه بدنهٔ
+  مؤلفه یا تابع محاسبهٔ memo/effect.
+- **پراپ‌ها/ویژگی‌ها**: ویژگی‌های HTML با حروف کوچک (`tabindex`، `autocomplete`،
+  `maxlength`)، رویدادگردان‌ها با camelCase (`onClick`، `onInput`، `onKeyDown`)،
+  `class` به‌جای `className` و شکل‌های آرایه/شیء `class` برای استایل شرطی.
+- **از بازگشت زودهنگام در مؤلفه‌ها** هنگام وجود مقادیر واکنشی پرهیز کنید؛ از
+  `<Show>`، `<Switch>` یا مؤلفه‌های کمکی استفاده نمایید (`eslint-plugin-solid` این
+  مورد را به‌صورت هشدار بررسی می‌کند).
+- **Portalها** باید در تست‌ها با `within(baseElement)` بررسی شوند، زیرا محتوای
+  portal زیر `document.body` و بیرون از ظرف رندر نصب می‌شود.
 
-### Persian localization, RTL, and typography
+### بومی‌سازی فارسی، RTL و تایپوگرافی
 
-- **Persian only**: all user-facing text — labels, navigation, buttons,
-  placeholders, validation messages, API error messages, toasts, dialogs,
-  loading/empty/error states, ARIA labels, and title metadata — is Persian.
-  There is no language switcher or English fallback UI. Technical identifiers,
-  API field names, TypeScript variables, function names, and code comments stay
-  in English.
-- **API contract unchanged**: never translate or rename request/response fields;
-  keep numeric values as JavaScript numbers when calling the API.
-- **Document direction**: `src/Document.tsx` sets `<html lang="fa" dir="rtl">`.
-  Do not override direction locally except for intentional LTR-isolated
-  technical values (`dir="ltr"` on numeric inputs/URLs or `<bdi dir="ltr">` for
-  Latin strings inside Persian sentences).
-- **Logical CSS only**: use Tailwind logical utilities (`ms-*`, `me-*`, `ps-*`,
-  `pe-*`, `start-*`, `end-*`, `border-s`/`border-e`, `text-start`/`text-end`)
-  instead of `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`,
-  or `text-right`. Keep RTL behavior in the single shared implementation rather
-  than creating separate RTL components/themes.
-- **Typography**: Pofak is defined via `@font-face` in `src/App.css` using the
-  local files in `src/styles/Pofak/` (Thin 100, UltraLight 200, Light 300,
-  Regular 400, Medium 500, DemiBold 600, ExtraBold 700, Black 900). Do not add
-  external fonts. Avoid letter-spacing utilities (`tracking-*`) and `uppercase`
-  on Persian text; use weight/size hierarchy instead. Use `font-mono` only for
-  technical Latin identifiers, not for Persian user data.
-- **Numbers, dates, parsing**: use helpers from `src/lib/utils/format.ts`:
-  `formatNumber`/`formatPercent` (`Intl.NumberFormat('fa-IR')`),
-  `formatDateTime` (Persian calendar), `toPersianDigits`/`toLatinDigits`,
-  `parseLocalizedNumber` for typed numeric input, and `referenceFieldLabel`/
-  `thresholdFieldLabel`/`documentTypeLabel` for Persian labels. Numeric inputs
-  use `type="text" inputmode="decimal" dir="ltr"` with Persian digit display and
-  parse back to numbers; identifier fields normalize Persian digits to ASCII
-  before validation/submission.
-- **Icons**: mirror directional icons only when meaning requires it in RTL
-  (currently `IconLogout`, `IconRotateCcw`, `IconRefresh` via `.icon-flip-rtl`,
-  and `IconArrowLeft` in the overview link). Do not mirror non-directional
-  icons.
-- **Error localization**: client-generated errors and validation schemas are
-  Persian; `src/lib/api/api-error.ts` translates/maps FastAPI details, known
-  validation messages, and field names into Persian, with Persian fallbacks for
-  unknown backend messages. Keep new server-message mappings there.
-- **Tests**: query the Persian UI labels/messages (for example
-  `getByRole('button', { name: 'ذخیره تغییرات' })`), not English translations.
-  Portal dialogs must be queried via `within(baseElement)` in component tests.
+- **فقط فارسی**: همهٔ متن‌های قابل مشاهده برای کاربر — برچسب‌ها، ناوبری، دکمه‌ها،
+  راهنماها، پیام‌های اعتبارسنجی، پیام‌های خطای API، اعلان‌ها، دیالوگ‌ها، حالت‌های
+  بارگذاری/خالی/خطا، برچسب‌های ARIA و فرادادهٔ عنوان — فارسی هستند. تغییردهندهٔ
+  زبان یا رابط جایگزین انگلیسی وجود ندارد. شناسه‌های فنی، نام فیلدهای API، متغیرها
+  و توابع TypeScript و توضیحات کد به انگلیسی می‌مانند.
+- **قرارداد API بدون تغییر**: هرگز فیلدهای درخواست/پاسخ را ترجمه یا تغییرنام ندهید
+  و هنگام فراخوانی API مقادیر عددی را به‌صورت عدد جاوااسکریپت نگه دارید.
+- **جهت سند**: `src/Document.tsx` مقدار `<html lang="fa" dir="rtl">` را تنظیم
+  می‌کند. جهت را به‌صورت محلی تغییر ندهید، مگر برای مقادیر فنی عمدی جداسازی‌شده با
+  LTR (`dir="ltr"` روی ورودی‌های عددی/نشانی‌ها یا `<bdi dir="ltr">` برای رشته‌های
+  لاتین داخل جمله‌های فارسی).
+- **فقط CSS منطقی**: از ابزارهای منطقی Tailwind (`ms-*`، `me-*`، `ps-*`، `pe-*`،
+  `start-*`، `end-*`، `border-s`/`border-e`، `text-start`/`text-end`) به‌جای
+  `ml-*`، `mr-*`، `pl-*`، `pr-*`، `left-*`، `right-*`، `text-left` یا `text-right`
+  استفاده کنید. رفتار RTL را در یک پیاده‌سازی مشترک نگه دارید و مؤلفه/پوستهٔ جدا
+  برای RTL نسازید.
+- **تایپوگرافی**: قلم Pofak از طریق `@font-face` در `src/App.css` با فایل‌های محلی
+  `src/styles/Pofak/` تعریف شده است (Thin 100، UltraLight 200، Light 300،
+  Regular 400، Medium 500، DemiBold 600، ExtraBold 700، Black 900). قلم خارجی
+  اضافه نکنید. از ابزارهای فاصله‌گذاری حروف (`tracking-*`) و `uppercase` روی متن
+  فارسی پرهیز کنید و سلسله‌مراتب را با وزن/اندازه بسازید. `font-mono` را فقط برای
+  شناسه‌های فنی لاتین به کار ببرید، نه داده‌های فارسی کاربر.
+- **اعداد، تاریخ‌ها و تجزیه**: از کمک‌تابع‌های `src/lib/utils/format.ts` استفاده
+  کنید: `formatNumber`/`formatPercent` (`Intl.NumberFormat('fa-IR')`)،
+  `formatDateTime` (تقویم شمسی)، `toPersianDigits`/`toLatinDigits`،
+  `parseLocalizedNumber` برای ورودی عددی تایپ‌شده و `referenceFieldLabel`/
+  `thresholdFieldLabel`/`documentTypeLabel` برای برچسب‌های فارسی. ورودی‌های عددی
+  از `type="text" inputmode="decimal" dir="ltr"` با نمایش ارقام فارسی استفاده
+  می‌کنند و به عدد تجزیه می‌شوند؛ فیلدهای شناسه ارقام فارسی را پیش از
+  اعتبارسنجی/ارسال به ASCII نرمال می‌کنند.
+- **آیکون‌ها**: آیکون‌های جهت‌دار را فقط زمانی آینه کنید که معنا در RTL این را
+  ایجاب کند (در حال حاضر `IconLogout`، `IconRotateCcw` و `IconRefresh` از طریق
+  `.icon-flip-rtl` و `IconArrowLeft` در لینک نمای کلی). آیکون‌های غیرجهت‌دار را
+  آینه نکنید.
+- **بومی‌سازی خطا**: خطاهای تولیدشده در کلاینت و اسکیماهای اعتبارسنجی فارسی هستند؛
+  `src/lib/api/api-error.ts` جزئیات FastAPI، پیام‌های شناخته‌شدهٔ اعتبارسنجی و
+  نام فیلدها را به فارسی ترجمه/نگاشت می‌کند و برای پیام‌های ناشناختهٔ سرور پیام
+  جایگزین فارسی دارد. نگاشت‌های جدید پیام سرور را همان‌جا اضافه کنید.
+- **تست‌ها**: برچسب‌ها/پیام‌های فارسی رابط کاربری را پرس‌وجو کنید (مثلاً
+  `getByRole('button', { name: 'ذخیره تغییرات' })`)، نه ترجمهٔ انگلیسی آن‌ها.
+  دیالوگ‌های Portal در تست‌های مؤلفه باید با `within(baseElement)` بررسی شوند.
 
-### TypeScript and validation
+### TypeScript و اعتبارسنجی
 
-- Strict TypeScript is enabled (`strict: true`); the codebase avoids `any`.
-- Use `import type` for type-only imports and `type` exports where appropriate.
-- Runtime validation uses Zod 4 schemas for API responses and form payloads.
-  Backend constraints are mirrored in client schemas (e.g. threshold ranges,
-  `min_face_height_ratio < max_face_height_ratio`, reference field formats and
-  lengths, login limits).
-- Multipart JSON fields (`thresholds`, `reference`) are serialized with
-  `JSON.stringify` before appending; never send nested objects.
+- TypeScript سخت‌گیرانه فعال است (`strict: true`) و کدبیس از `any` پرهیز می‌کند.
+- برای ورودهای فقط‌نوعی از `import type` و در جای مناسب از `export type`
+  استفاده کنید.
+- اعتبارسنجی زمان اجرا با اسکیماهای Zod 4 برای پاسخ‌های API و بارهای فرم انجام
+  می‌شود. محدودیت‌های سرور در اسکیماهای کلاینت آینه شده‌اند (مثلاً محدوده‌های آستانه،
+  `min_face_height_ratio < max_face_height_ratio`، قالب‌ها و طول فیلدهای مرجع و
+  محدودیت‌های ورود).
+- فیلدهای JSON در multipart (`thresholds`، `reference`) پیش از افزوده‌شدن با
+  `JSON.stringify` سریال می‌شوند؛ هرگز شیء تودرتو ارسال نکنید.
 
-### API and state boundaries
+### مرزهای API و وضعیت
 
-- UI components never call `fetch` directly; service modules handle all HTTP.
-- `src/lib/api/endpoints.ts` is the single source of endpoint paths.
-- Services accept an optional `ApiClient`/service dependency for test injection.
-- Shared app state is limited to theme, toasts, and auth contexts. Avoid adding
-  global state for page-local concerns.
-- Never add hardcoded palette colors inside components; add or use semantic
-  tokens in `src/App.css`.
+- مؤلفه‌های رابط کاربری هرگز مستقیماً `fetch` را صدا نمی‌زنند؛ ماژول‌های سرویس همهٔ
+  HTTP را مدیریت می‌کنند.
+- `src/lib/api/endpoints.ts` تنها منبع مسیرهای نقاط پایانی است.
+- سرویس‌ها برای تزریق در تست، وابستگی اختیاری `ApiClient`/سرویس می‌پذیرند.
+- وضعیت مشترک برنامه محدود به کانتکست‌های پوسته، اعلان‌ها و احراز هویت است. برای
+  مسائل محلی صفحه، وضعیت سراسری اضافه نکنید.
+- هرگز رنگ پالت را به‌صورت ثابت داخل مؤلفه‌ها اضافه نکنید؛ توکن‌های معنایی را در
+  `src/App.css` تعریف یا استفاده نمایید.
 
-### Error and loading UX
+### تجربهٔ خطا و بارگذاری
 
-- Every async action exposes a loading/busy state and renders inline errors with
-  `getErrorMessage(error)` plus toast notifications where appropriate.
-- Never treat an API error or an `uncertain` verification result as approval.
-- Validation messages should be specific and accessible (`aria-invalid`,
-  `aria-describedby`, `role="alert"` where live).
+- هر کنش async وضعیت بارگذاری/مشغول را نشان می‌دهد و خطاها را به‌صورت درون‌خطی با
+  `getErrorMessage(error)` و در جای مناسب همراه با اعلان Toast نمایش می‌دهد.
+- هرگز خطای API یا نتیجهٔ اعتبارسنجی `uncertain` را تأیید تلقی نکنید.
+- پیام‌های اعتبارسنجی باید مشخص و دسترس‌پذیر باشند (`aria-invalid`،
+  `aria-describedby` و `role="alert"` در بخش‌های پویا).
 
-## Testing
+## تست
 
-Vitest is configured in `vite.config.ts` with the `jsdom` environment,
-`globals: false`, `isolate: false`, and `vitest-setup.ts` (registers
-`@testing-library/jest-dom` matchers and a `window.scrollTo` stub for jsdom).
-Tests live next to the code they cover as `*.test.ts` / `*.test.tsx`.
+Vitest در `vite.config.ts` با محیط `jsdom`، `globals: false`، `isolate: false` و
+`vitest-setup.ts` پیکربندی شده است (ثبت matcherهای `@testing-library/jest-dom` و
+stub برای `window.scrollTo` در jsdom). تست‌ها کنار کد تحت پوشش با پسوند
+`*.test.ts` / `*.test.tsx` قرار دارند.
 
-Because `isolate: false` shares module state across test files in a worker,
-tests reset `localStorage`, `document.documentElement.dataset.theme`, globals,
-and router history in `beforeEach`/`afterEach` where relevant.
+از آنجا که `isolate: false` وضعیت ماژول‌ها را میان فایل‌های تست در یک worker به
+اشتراک می‌گذارد، تست‌ها در `beforeEach`/`afterEach` در صورت نیاز `localStorage`،
+`document.documentElement.dataset.theme`، متغیرهای سراسری و تاریخچهٔ روتر را بازنشانی
+می‌کنند.
 
-Tests must not depend on the live backend. Mocking strategy:
+تست‌ها نباید به سرور زنده وابسته باشند. راهبرد Mock:
 
-- **API client tests** inject a mock `fetchImpl` into `createApiClient` and
-  assert headers, `credentials: 'include'`, JSON/FormData bodies, error mapping,
-  schema failures, and 401 handler behavior.
-- **Service tests** inject the mock fetch client to verify endpoints, multipart
-  field names, JSON-string fields, and request bodies.
-- **Store tests** inject mock `AuthService` / `PortraitService` objects and call
-  actions directly; `flush()` is called before assertions.
-- **Component tests** use `@solidjs/testing-library` (`render`, `fireEvent`,
-  `cleanup`, `within`) with real event handlers and injected callbacks. Tests
-  requiring providers wrap components in `ThemeContext`/real providers as
-  needed.
-- **Integration tests** (`src/router.test.tsx`) render the real router with a
-  test auth context, stub `VITE_API_BASE_URL` and `globalThis.fetch`, and verify
-  protected redirects, login redirect, app shell/logout, and the settings page
-  load/save flow.
+- **تست‌های کلاینت API** یک `fetchImpl` ساختگی به `createApiClient` تزریق می‌کنند و
+  هدرها، `credentials: 'include'`، بدنه‌های JSON/FormData، نگاشت خطا، خطای
+  اسکیما و رفتار هندلر 401 را بررسی می‌کنند.
+- **تست‌های سرویس** کلاینت fetch ساختگی را تزریق می‌کنند تا نقاط پایانی، نام
+  فیلدهای multipart، فیلدهای رشته‌ای JSON و بدنه‌های درخواست را بررسی کنند.
+- **تست‌های Store** اشیای ساختگی `AuthService` / `PortraitService` را تزریق
+  می‌کنند و کنش‌ها را مستقیم صدا می‌زنند؛ پیش از assertionها `flush()` فراخوانی
+  می‌شود.
+- **تست‌های مؤلفه** از `@solidjs/testing-library` (`render`، `fireEvent`،
+  `cleanup`، `within`) با رویدادگردان‌های واقعی و callbackهای تزریقی استفاده
+  می‌کنند. تست‌های نیازمند Provider، مؤلفه را در `ThemeContext`/Providerهای واقعی
+  می‌پیچند.
+- **تست‌های یکپارچه** (`src/router.test.tsx`) روتر واقعی را با کانتکست احراز هویت
+  آزمایشی رندر می‌کنند، `VITE_API_BASE_URL` و `globalThis.fetch` را stub می‌کنند و
+  هدایت‌های محافظت‌شده، هدایت ورود، پوستهٔ برنامه/خروج و جریان بارگذاری/ذخیرهٔ
+  صفحهٔ تنظیمات را بررسی می‌نمایند.
 
-Current test coverage highlights:
+سرفصل‌های پوشش فعلی تست‌ها:
 
-- Login form validation, password visibility toggle, loading state, server error
-  display — all asserted with Persian labels/messages.
-- Auth store restore/login/logout/401-expiry behavior and `/me` deduplication.
-- API client request/response/error/401/schema behavior, Persian error
-  localization (including version conflicts and upload errors), and config
-  validation.
-- Portrait threshold validation (Persian messages), complete update payload
-  construction, preview override parsing (including Persian digits), settings
-  store save/conflict/reset/load-error flows.
-- Multipart service contracts for preview, portrait check, and verification.
-- Reference JSON construction, Persian digit normalization, and Persian
-  validation rules.
-- Image file type/size/count validation (Persian messages) and selection
-  behavior.
-- Persian number/percent/date formatting, localized number parsing, and label
-  helpers (`format.test.ts`).
-- Theme defaults, switching, and persistence; Persian theme selector labels.
-- Reusable UI components: ConfirmDialog (accessibility, Persian default actions,
-  Escape, busy state), Button loading state, Alert roles, PortraitResult
-  rendering in Persian.
-- Router protection and settings save payload with mocked fetch, using Persian
-  headings/labels; unsaved-change navigation guard dialog; persisted theme.
+- اعتبارسنجی فرم ورود، کلید نمایش رمز عبور، حالت بارگذاری و نمایش خطای سرور — همه
+  با برچسب‌ها/پیام‌های فارسی.
+- رفتار بازیابی/ورود/خروج/انقضای 401 در store احراز هویت و یکپارچه‌سازی `/me`.
+- رفتار درخواست/پاسخ/خطا/401/اسکیمای کلاینت API، بومی‌سازی خطای فارسی (شامل
+  تداخل نسخه و خطاهای بارگذاری) و اعتبارسنجی پیکربندی.
+- اعتبارسنجی آستانه‌های پرتره (پیام‌های فارسی)، ساخت payload کامل به‌روزرسانی،
+  تجزیهٔ بازنویسی‌های پیش‌نمایش (شامل ارقام فارسی) و جریان‌های
+  ذخیره/تداخل/بازنشانی/خطای بارگذاری در store تنظیمات.
+- قراردادهای سرویس multipart برای پیش‌نمایش، بررسی پرتره و اعتبارسنجی مدارک.
+- ساخت JSON مرجع، نرمال‌سازی ارقام فارسی و قواعد اعتبارسنجی فارسی.
+- اعتبارسنجی نوع/حجم/تعداد فایل تصویر (پیام‌های فارسی) و رفتار انتخاب فایل.
+- قالب‌بندی فارسی عدد/درصد/تاریخ، تجزیهٔ عدد بومی‌شده و کمک‌تابع‌های برچسب
+  (`format.test.ts`).
+- پیش‌فرض‌ها، تغییر و ذخیرهٔ پوسته و برچسب‌های فارسی انتخابگر پوسته.
+- مؤلفه‌های قابل استفادهٔ مجدد: ConfirmDialog (دسترس‌پذیری، کنش‌های پیش‌فرض فارسی،
+  Escape، حالت مشغول)، حالت بارگذاری Button، نقش‌های Alert و رندر فارسی
+  PortraitResult.
+- محافظت روتر و payload ذخیرهٔ تنظیمات با fetch ساختگی، با تیترها/برچسب‌های فارسی؛
+  دیالوگ محافظ خروج با تغییرات ذخیره‌نشده؛ پوستهٔ ذخیره‌شده.
 
-## Linting
+## لینت
 
-Oxlint is configured in `oxlint.config.ts` with `eslint-plugin-solid`'s
-`configs/v2` settings and rules. Run with:
+Oxlint در `oxlint.config.ts` با تنظیمات و قواعد `configs/v2` افزونهٔ
+`eslint-plugin-solid` پیکربندی شده است. اجرا با:
 
 ```bash
 bun run lint
 ```
 
-`ignorePatterns` skips generated files and `dist`. Fix lint errors/warnings in
-source rather than suppressing Solid reactivity diagnostics.
+`ignorePatterns` فایل‌های تولیدشده و `dist` را نادیده می‌گیرد. خطاها/هشدارهای لینت
+را در کد منبع برطرف کنید، نه با سرکوب تشخیص‌های واکنشی Solid.
 
-## Build and Deployment
+## ساخت و استقرار
 
 ```bash
 bun run build
 bun run serve
 ```
 
-- `vite build` emits a purely static site in `dist/client` with hashed JS/CSS
-  chunks, hashed Pofak `.ttf` font assets, and a prerendered HTML shell
-  (`index.html`, including `<html lang="fa" dir="rtl">`). No Node server is
-  required in production.
-- Configure the production build environment with `VITE_API_BASE_URL` (set in
-  `.env`, `.env.production`, or the hosting platform's build environment). The
-  value is inlined at build time; rebuild when it changes.
-- Serve `dist/client` over HTTPS so the API's `Secure` session cookie works.
-- Configure the static host to rewrite unknown paths to `index.html` (SPA
-  fallback) so client-side routes such as `/portrait/settings` work on reload.
-- The frontend origin must be present in the backend's `CORS_ALLOW_ORIGINS`
-  allowlist; the API sends credential headers and rejects wildcard origins.
-- Do not add secrets to `VITE_` variables: they are embedded in the client
-  bundle.
+- `vite build` یک سایت کاملاً استاتیک در `dist/client` همراه با قطعه‌های هش‌دار
+  JS/CSS، فایل‌های قلم Pofak با پسوند `.ttf` هش‌دار و پوستهٔ HTML پیش‌رندر شده
+  (`index.html` شامل `<html lang="fa" dir="rtl">`) تولید می‌کند. هیچ سرور Node در
+  محیط تولید لازم نیست.
+- محیط ساخت تولیدی را با `VITE_API_BASE_URL` پیکربندی کنید (در `.env`،
+  `.env.production` یا محیط ساخت سکوی میزبانی). مقدار در زمان ساخت درون‌خطی می‌شود؛
+  در صورت تغییر، دوباره build کنید.
+- `dist/client` را روی HTTPS ارائه دهید تا کوکی نشست `Secure` سرویس کار کند.
+- میزبان استاتیک را طوری تنظیم کنید که مسیرهای ناشناخته را به `index.html` بازنویسی
+  کند (بازگشت SPA) تا مسیرهای سمت کلاینت مانند `/portrait/settings` هنگام بارگذاری
+  مجدد کار کنند.
+- مبدأ فرانت‌اند باید در فهرست مجاز `CORS_ALLOW_ORIGINS` سرور وجود داشته باشد؛ API
+  هدرهای اعتبارنامه را می‌فرستد و مبدأهای wildcard را رد می‌کند.
+- اطلاعات محرمانه را در متغیرهای `VITE_` قرار ندهید؛ این مقادیر در بستهٔ کلاینت
+  جاسازی می‌شوند.
 
-## Troubleshooting
+## عیب‌یابی
 
-- **Configuration error screen**: `VITE_API_BASE_URL` is missing or invalid.
-  Copy `.env.example` to `.env` and restart the dev server or rebuild.
-- **401 immediately after login**: check that the app origin is allowed by the
-  backend CORS config, the browser accepts the session cookie (HTTPS/Secure in
-  production, SameSite behavior across origins), and requests use
-  `credentials: 'include'` (handled by the API client).
-- **Network error messages**: verify connectivity to `VITE_API_BASE_URL` and
-  that the API is running (`/health` is public).
-- **Portrait settings save conflict**: another administrator changed the
-  settings; use **بارگذاری آخرین تنظیمات** (Reload latest settings) in the
-  conflict alert before saving again.
-- **Document verification always returns uncertain**: expected while the backend
-  verification pipeline is a stub; see `docs/API.md` (the Persian UI labels this
-  result «غیرقطعی» and explains the limitation).
-- **Persian font not applied**: confirm the `src/styles/Pofak/*.ttf` files are
-  present and that `@font-face` declarations in `src/App.css` were not removed;
-  the production build should emit the font files under `dist/client/assets/`.
-- **Mixed-direction numbers/URLs look broken**: wrap technical Latin content in
-  `<bdi dir="ltr">` (or `dir="ltr"` for inputs) and keep surrounding text RTL.
+- **صفحهٔ خطای پیکربندی**: `VITE_API_BASE_URL` مفقود یا نامعتبر است. فایل
+  `.env.example` را به `.env` کپی کنید و سرور توسعه را دوباره اجرا یا پروژه را
+  دوباره build کنید.
+- **پاسخ 401 بلافاصله پس از ورود**: بررسی کنید مبدأ برنامه در پیکربندی CORS سرور
+  مجاز باشد، مرورگر کوکی نشست را بپذیرد (در تولید HTTPS/Secure و رفتار SameSite
+  میان مبدأها) و درخواست‌ها از `credentials: 'include'` استفاده کنند (کلاینت API
+  این کار را انجام می‌دهد).
+- **پیام‌های خطای شبکه**: اتصال به `VITE_API_BASE_URL` و اجرای API را بررسی کنید
+  (`/health` عمومی است).
+- **تداخل ذخیرهٔ تنظیمات پرتره**: مدیر دیگری تنظیمات را تغییر داده است؛ پیش از
+  ذخیرهٔ مجدد از دکمهٔ **بارگذاری آخرین تنظیمات** در هشدار تداخل استفاده کنید.
+- **اعتبارسنجی مدارک همیشه uncertain برمی‌گرداند**: تا زمانی که خط پردازش
+  اعتبارسنجی سرور یک نمونهٔ آزمایشی است این رفتار مورد انتظار است؛ `docs/API.md`
+  را ببینید (رابط کاربری فارسی این نتیجه را «غیرقطعی» می‌نامد و محدودیت را توضیح
+  می‌دهد).
+- **قلم فارسی اعمال نمی‌شود**: مطمئن شوید فایل‌های `src/styles/Pofak/*.ttf` موجود
+  هستند و اعلان‌های `@font-face` در `src/App.css` حذف نشده‌اند؛ ساخت تولیدی باید
+  فایل‌های قلم را زیر `dist/client/assets/` قرار دهد.
+- **اعداد/نشانی‌های دوجهته به‌هم‌ریخته به نظر می‌رسند**: محتوای فنی لاتین را در
+  `<bdi dir="ltr">` (یا `dir="ltr"` برای ورودی‌ها) قرار دهید و متن اطراف را
+  راست‌به‌چپ نگه دارید.
+
+</div>

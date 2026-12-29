@@ -1,64 +1,67 @@
-# VeriDoc API Integration
+<div dir="rtl" align="right">
 
-This document describes the VeriDoc API as consumed by Dobby. It is based on the
-OpenAPI specification published at
-[`https://veridoc.ruff.ir/openapi.json`](https://veridoc.ruff.ir/openapi.json).
+# یکپارچه‌سازی API وری‌داک
 
-## Base URL
+این سند سرویس وری‌داک را همان‌گونه که دابی مصرف می‌کند توصیف می‌کند. مبنا، مشخصات
+OpenAPI منتشرشده در
+[`https://veridoc.ruff.ir/openapi.json`](https://veridoc.ruff.ir/openapi.json)
+است.
 
-Configured through the public environment variable:
+## نشانی پایه
+
+از طریق متغیر محیطی عمومی پیکربندی می‌شود:
 
 ```env
 VITE_API_BASE_URL=https://veridoc.ruff.ir
 ```
 
-`src/lib/config.ts` validates that the value is an absolute `http`/`https` URL
-without query or hash and strips trailing slashes. All endpoint paths below are
-relative to this base URL.
+فایل `src/lib/config.ts` اعتبارسنجی می‌کند که مقدار یک نشانی مطلق `http`/`https`
+بدون query یا hash باشد و اسلش‌های انتهایی را حذف می‌کند. همهٔ مسیرهای نقاط پایانی
+در ادامه نسبی به این نشانی پایه هستند.
 
-## Authentication Mechanism
+## سازوکار احراز هویت
 
-- Login: `POST /v1/auth/login` with JSON credentials.
-- The backend starts a server-side session and sets an `HttpOnly` cookie named
-  `veridoc_session` (name configurable server-side), with `Path=/`,
-  `SameSite=Lax` by default, and `Secure` when TLS/production settings require
-  it. The raw token is never returned in the response body.
-- Every frontend request is sent with `credentials: 'include'`; the browser
-  stores and attaches the cookie automatically. The frontend never reads the
-  cookie or stores credentials/tokens in browser storage.
-- `GET /v1/auth/me` returns the current admin or `401` when the session is
-  missing, expired, revoked, or the account is inactive. It is called once on
-  startup to restore authentication state.
-- `POST /v1/auth/logout` is idempotent, deletes the server-side session if
-  present, clears the cookie, and returns `204`.
-- All `/v1` endpoints except login and logout require a valid admin session
-  cookie (`401` otherwise).
-- CORS is configured server-side with an explicit origin allowlist and
-  credentials; wildcard `*` is not used. Development origins include
-  `localhost`/`127.0.0.1` ports 3000 and 5173–5175.
+- ورود: `POST /v1/auth/login` با اطلاعات ورود JSON.
+- سرور یک نشست سمت سرور آغاز می‌کند و کوکی `HttpOnly` با نام `veridoc_session`
+  (نام در سمت سرور قابل پیکربندی است) با `Path=/`، `SameSite=Lax` به‌صورت
+  پیش‌فرض و `Secure` در صورت نیاز تنظیمات TLS/تولید تنظیم می‌کند. توکن خام هرگز
+  در بدنهٔ پاسخ برگردانده نمی‌شود.
+- همهٔ درخواست‌های فرانت‌اند با `credentials: 'include'` ارسال می‌شوند؛ مرورگر
+  کوکی را ذخیره و به‌طور خودکار همراه می‌کند. فرانت‌اند هرگز کوکی را نمی‌خواند و
+  اطلاعات ورود/توکن را در حافظهٔ مرورگر ذخیره نمی‌کند.
+- `GET /v1/auth/me` مدیر فعلی را برمی‌گرداند یا در صورت نبودن، انقضا، ابطال یا
+  غیرفعال‌بودن حساب `401` می‌دهد. این نقطهٔ پایانی یک بار هنگام راه‌اندازی برای
+  بازیابی وضعیت احراز هویت فراخوانی می‌شود.
+- `POST /v1/auth/logout` خودتکرارپذیر است، نشست سمت سرور را در صورت وجود حذف
+  می‌کند، کوکی را پاک می‌کند و `204` برمی‌گرداند.
+- همهٔ نقاط پایانی `/v1` به‌جز ورود و خروج به کوکی نشست معتبر مدیر نیاز دارند
+  (در غیر این صورت `401`).
+- CORS در سمت سرور با فهرست مجاز صریح مبدأها و پشتیبانی از اعتبارنامه‌ها تنظیم
+  می‌شود؛ از wildcard یعنی `*` استفاده نمی‌شود. مبدأهای توسعه شامل
+  `localhost`/`127.0.0.1` روی درگاه‌های 3000 و 5173–5175 هستند.
 
-## Endpoints Used by Dobby
+## نقاط پایانی مورد استفادهٔ دابی
 
-| Method | Path                                | Auth | Purpose |
-| ------ | ----------------------------------- | ---- | ------- |
-| `POST` | `/v1/auth/login`                    | No   | Start admin session |
-| `GET`  | `/v1/auth/me`                       | Cookie | Restore current admin |
-| `POST` | `/v1/auth/logout`                   | Optional/idempotent | End session |
-| `GET`  | `/v1/admin/portrait/settings`       | Yes  | Read thresholds, defaults, version |
-| `PUT`  | `/v1/admin/portrait/settings`       | Yes  | Replace all thresholds with version check |
-| `POST` | `/v1/admin/portrait/settings/reset` | Yes  | Restore backend defaults with version check |
-| `POST` | `/v1/admin/portrait/preview`        | Yes  | Evaluate image with optional temporary overrides |
-| `POST` | `/v1/portrait`                      | Yes  | Check portrait acceptance with active thresholds |
-| `POST` | `/v1/verify`                        | Yes  | Verify documents against reference data (stub) |
+| متد | مسیر | احراز هویت | هدف |
+| --- | --- | --- | --- |
+| `POST` | `/v1/auth/login` | خیر | شروع نشست مدیر |
+| `GET` | `/v1/auth/me` | کوکی | بازیابی مدیر فعلی |
+| `POST` | `/v1/auth/logout` | اختیاری/خودتکرارپذیر | پایان نشست |
+| `GET` | `/v1/admin/portrait/settings` | بله | خواندن آستانه‌ها، پیش‌فرض‌ها و نسخه |
+| `PUT` | `/v1/admin/portrait/settings` | بله | جایگزینی همهٔ آستانه‌ها با بررسی نسخه |
+| `POST` | `/v1/admin/portrait/settings/reset` | بله | بازگرداندن پیش‌فرض‌های سرور با بررسی نسخه |
+| `POST` | `/v1/admin/portrait/preview` | بله | ارزیابی تصویر با بازنویسی‌های موقت اختیاری |
+| `POST` | `/v1/portrait` | بله | بررسی پذیرش پرتره با آستانه‌های فعال |
+| `POST` | `/v1/verify` | بله | اعتبارسنجی مدارک در برابر اطلاعات مرجع (نمونهٔ آزمایشی) |
 
-Public health endpoints `/health` and `/health/db` exist in the API but are not
-used by the dashboard.
+نقاط پایانی عمومی سلامت یعنی `/health` و `/health/db` در API وجود دارند اما در
+داشبورد استفاده نمی‌شوند.
 
-## Authentication Endpoints
+## نقاط پایانی احراز هویت
 
 ### `POST /v1/auth/login`
 
-Request (`application/json`):
+درخواست (`application/json`):
 
 ```json
 {
@@ -67,34 +70,34 @@ Request (`application/json`):
 }
 ```
 
-Validation: `username` 1–100 characters (surrounding whitespace trimmed by the
-backend); `password` 1–256 characters. No extra fields.
+اعتبارسنجی: `username` بین ۱ تا ۱۰۰ نویسه (فاصله‌های اطراف در سرور حذف می‌شوند)؛
+`password` بین ۱ تا ۲۵۶ نویسه. هیچ فیلد اضافه‌ای مجاز نیست.
 
-Response `200`: `AdminResponse`
+پاسخ `200`: `AdminResponse`
 
 ```json
 { "id": 1, "username": "admin" }
 ```
 
-Also sets the `Set-Cookie` session cookie.
+همچنین کوکی نشست را با هدر `Set-Cookie` تنظیم می‌کند.
 
-Errors: `401` (`{"detail":"Invalid username or password."}` — same message for
-all credential failures), `422` validation error list, `500`.
+خطاها: `401` (`{"detail":"Invalid username or password."}` — پیام یکسان برای همهٔ
+خطاهای اعتبارنامه)، فهرست خطاهای اعتبارسنجی `422` و `500`.
 
 ### `GET /v1/auth/me`
 
-Response `200`: `AdminResponse`. `401`: `{"detail":"Not authenticated."}`.
+پاسخ `200`: `AdminResponse`. پاسخ `401`: `{"detail":"Not authenticated."}`.
 
 ### `POST /v1/auth/logout`
 
-Request body: none. Response `204` with no body; clears cookie. Works even
-without a valid session.
+بدنهٔ درخواست: ندارد. پاسخ `204` بدون بدنه؛ کوکی را پاک می‌کند. حتی بدون نشست
+معتبر نیز کار می‌کند.
 
-## Portrait Settings Endpoints
+## نقاط پایانی تنظیمات پرتره
 
 ### `GET /v1/admin/portrait/settings`
 
-Response `200`: `PortraitSettingsResponse`
+پاسخ `200`: `PortraitSettingsResponse`
 
 ```json
 {
@@ -105,33 +108,34 @@ Response `200`: `PortraitSettingsResponse`
 }
 ```
 
-- `version` is an integer ≥ 0 used for optimistic concurrency. `0` means no
-  settings have been stored and configured defaults are active.
-- `updated_at` is a UTC date-time string or omitted/null when nothing is stored.
-- Errors: `401`, `500` if the database is unreachable.
+- `version` یک عدد صحیح بزرگ‌تر یا مساوی ۰ برای کنترل هم‌زمانی خوش‌بینانه است.
+  مقدار `0` یعنی هیچ تنظیمی ذخیره نشده و پیش‌فرض‌های پیکربندی‌شده فعال هستند.
+- `updated_at` یک رشتهٔ تاریخ-زمان UTC است یا در صورت ذخیره‌نشدن چیزی، حذف شده یا
+  `null` است.
+- خطاها: `401` و در صورت در دسترس نبودن پایگاه داده `500`.
 
-### `PortraitThresholds` schema
+### اسکیمای `PortraitThresholds`
 
-All eight keys are required; extra keys are rejected.
+هر هشت کلید الزامی هستند و کلیدهای اضافه رد می‌شوند.
 
-| Key                          | Type    | Constraints                              | Default |
-| ---------------------------- | ------- | ---------------------------------------- | ------- |
-| `face_confidence_threshold`  | number  | `0 <= value <= 1`                        | `0.80`  |
-| `glasses_confidence_threshold` | number | `0 <= value <= 1`                       | `0.50`  |
-| `smile_confidence_threshold` | number  | `0 <= value <= 1`                        | `0.50`  |
-| `min_face_height_ratio`      | number  | `0 < value <= 1`, must be `< max_face_height_ratio` | `0.15` |
-| `max_face_height_ratio`      | number  | `0 < value <= 1`, must be `> min_face_height_ratio` | `0.72` |
-| `max_face_bottom_ratio`      | number  | `0 < value <= 1`                         | `0.92`  |
-| `min_shoulder_width_ratio`   | number  | `value > 0` (no documented upper limit)  | `1.25`  |
-| `min_shoulder_rows_ratio`    | number  | `0 < value <= 1`                         | `0.01`  |
+| کلید | نوع | محدودیت‌ها | پیش‌فرض |
+| --- | --- | --- | --- |
+| `face_confidence_threshold` | number | `0 <= value <= 1` | `0.80` |
+| `glasses_confidence_threshold` | number | `0 <= value <= 1` | `0.50` |
+| `smile_confidence_threshold` | number | `0 <= value <= 1` | `0.50` |
+| `min_face_height_ratio` | number | `0 < value <= 1` و باید `< max_face_height_ratio` باشد | `0.15` |
+| `max_face_height_ratio` | number | `0 < value <= 1` و باید `> min_face_height_ratio` باشد | `0.72` |
+| `max_face_bottom_ratio` | number | `0 < value <= 1` | `0.92` |
+| `min_shoulder_width_ratio` | number | `value > 0` (کران بالایی مستند نشده است) | `1.25` |
+| `min_shoulder_rows_ratio` | number | `0 < value <= 1` | `0.01` |
 
-Defaults shown are the values documented in the OpenAPI examples; the UI always
-displays the actual `defaults` received from the backend and resets per-field
-values to those.
+پیش‌فرض‌های نمایش‌داده‌شده همان مقادیر مستند در مثال‌های OpenAPI هستند؛ رابط
+کاربری همیشه `defaults` واقعی دریافتی از سرور را نمایش می‌دهد و بازنشانی هر فیلد
+را بر اساس همان‌ها انجام می‌دهد.
 
 ### `PUT /v1/admin/portrait/settings`
 
-Request (`application/json`) — `PortraitSettingsUpdate`:
+درخواست (`application/json`) — `PortraitSettingsUpdate`:
 
 ```json
 {
@@ -149,64 +153,65 @@ Request (`application/json`) — `PortraitSettingsUpdate`:
 }
 ```
 
-- `version` must equal the version last read from `GET`.
-- `settings` is a complete replacement with all eight keys.
-- On success returns `200` with `PortraitSettingsResponse` and `version + 1`;
-  changes are applied immediately to the running detector.
-- `409`: version mismatch, body `{"detail":"Settings version conflict: expected 2, got 1"}`.
-  Nothing is changed.
-- `422`: validation errors (out-of-range values, inverted height range,
-  missing/extra keys) as a detail list.
-- `401`, `500` as usual.
+- `version` باید با آخرین نسخهٔ خوانده‌شده از `GET` برابر باشد.
+- `settings` جایگزینی کامل با هر هشت کلید است.
+- در موفقیت، پاسخ `200` با `PortraitSettingsResponse` و نسخهٔ `version + 1`
+  برگردانده می‌شود و تغییرات بلافاصله روی تشخیص‌دهندهٔ در حال اجرا اعمال می‌شوند.
+- `409`: عدم تطابق نسخه، بدنه:
+  `{"detail":"Settings version conflict: expected 2, got 1"}`. هیچ چیزی تغییر
+  نمی‌کند.
+- `422`: خطاهای اعتبارسنجی (مقادیر خارج از محدوده، محدودهٔ ارتفاع معکوس، کلیدهای
+  مفقود/اضافه) به‌صورت فهرست detail.
+- `401` و `500` طبق معمول.
 
 ### `POST /v1/admin/portrait/settings/reset`
 
-Request (`application/json`) — `PortraitSettingsReset`:
+درخواست (`application/json`) — `PortraitSettingsReset`:
 
 ```json
 { "version": 1 }
 ```
 
-- Restores the configured backend defaults and returns the new
-  `PortraitSettingsResponse`.
-- If stored settings exist and the version matches, defaults are stored with
-  `version + 1` and applied immediately.
-- If no settings have ever been stored (`version: 0`), returns defaults with
-  `version: 0` and `updated_at: null` without writing.
-- `409` on version conflict; `422` for invalid payload; `401`, `500`.
+- پیش‌فرض‌های پیکربندی‌شدهٔ سرور را بازمی‌گرداند و
+  `PortraitSettingsResponse` جدید را برمی‌گرداند.
+- اگر تنظیمات ذخیره‌شده وجود داشته و نسخه مطابقت کند، پیش‌فرض‌ها با نسخهٔ
+  `version + 1` ذخیره و بلافاصله اعمال می‌شوند.
+- اگر هرگز تنظیمی ذخیره نشده باشد (`version: 0`)، پیش‌فرض‌ها با `version: 0` و
+  `updated_at: null` بدون نوشتن چیزی برگردانده می‌شوند.
+- در تداخل نسخه `409`؛ در payload نامعتبر `422`؛ و `401`/`500`.
 
-## Portrait Preview Endpoint
+## نقطهٔ پایانی پیش‌نمایش پرتره
 
 ### `POST /v1/admin/portrait/preview`
 
-Request (`multipart/form-data`):
+درخواست (`multipart/form-data`):
 
-- `image` (required, file) — JPEG or PNG, at most 10 MB.
-- `thresholds` (optional, **JSON string**) — an object containing any subset of
-  the eight threshold keys. Omitted keys keep the currently active value.
-  Unknown keys and out-of-range values are rejected with `422`; the merged set
-  must still satisfy `min_face_height_ratio < max_face_height_ratio`.
+- `image` (الزامی، فایل) — JPEG یا PNG، حداکثر ۱۰ مگابایت.
+- `thresholds` (اختیاری، **رشتهٔ JSON**) — شیئی شامل هر زیرمجموعه‌ای از هشت کلید
+  آستانه. کلیدهای حذف‌شده مقدار فعال فعلی را حفظ می‌کنند. کلیدهای ناشناخته و
+  مقادیر خارج از محدوده با `422` رد می‌شوند؛ مجموعهٔ ادغام‌شده باید همچنان شرط
+  `min_face_height_ratio < max_face_height_ratio` را برآورده کند.
 
-Example form fields:
+نمونهٔ فیلدهای فرم:
 
 ```text
 image=<binary>
 thresholds={"glasses_confidence_threshold": 0.25, "smile_confidence_threshold": 0.3}
 ```
 
-The preview never persists thresholds or changes the active detector
-configuration, and it does not use the same request schema as `POST /v1/portrait`
-(the preview accepts the optional `thresholds` JSON string; the regular check
-does not).
+پیش‌نمایش هرگز آستانه‌ها را ذخیره نمی‌کند یا پیکربندی فعال تشخیص‌دهنده را تغییر
+نمی‌دهد و از همان اسکیمای درخواست `POST /v1/portrait` استفاده نمی‌کند (پیش‌نمایش
+رشتهٔ JSON اختیاری `thresholds` را می‌پذیرد، اما بررسی معمولی چنین فیلدی ندارد).
 
-Response `200`: `PortraitResponse` (see below).
+پاسخ `200`: `PortraitResponse` (پایین‌تر را ببینید).
 
-Errors: `401`, `413` (too large), `415` (not JPEG/PNG), `422` (empty or
-undecodable image, invalid thresholds JSON/values/range), `500`.
+خطاها: `401`، `413` (بزرگ‌تر از حد مجاز)، `415` (غیر JPEG/PNG)، `422` (تصویر
+خالی یا غیرقابل رمزگشایی، JSON/مقادیر/محدودهٔ نامعتبر آستانه‌ها) و `500`.
 
-## Portrait Response Schema
+## اسکیمای پاسخ پرتره
 
-Used by both `POST /v1/portrait` and `POST /v1/admin/portrait/preview`.
+در هر دو نقطهٔ پایانی `POST /v1/portrait` و `POST /v1/admin/portrait/preview`
+استفاده می‌شود.
 
 ```json
 {
@@ -216,66 +221,66 @@ Used by both `POST /v1/portrait` and `POST /v1/admin/portrait/preview`.
 }
 ```
 
-- `has_portrait` (boolean, required): `true` only when the image contains exactly
-  one confident face and passes every portrait rule.
-- `confidence` (number 0–1 or null, optional): detection confidence of the
-  selected face; `null`/absent when no single face was selected.
-- `reasons` (array of enum, optional): empty when accepted. Values:
-  `no_face`, `multiple_faces`, `low_confidence`, `not_half_body`,
-  `glasses_detected`, `smiling`. Face-count failures return exactly one reason;
-  attribute failures may appear together.
+- `has_portrait` (boolean، الزامی): تنها زمانی `true` است که تصویر دقیقاً یک چهرهٔ
+  قابل‌اعتماد داشته باشد و همهٔ قوانین پرتره را بگذراند.
+- `confidence` (عدد ۰ تا ۱ یا null، اختیاری): اطمینان تشخیص چهرهٔ انتخاب‌شده؛ در
+  صورت انتخاب‌نشدن یک چهرهٔ واحد، `null` یا حذف‌شده است.
+- `reasons` (آرایهٔ enum، اختیاری): در صورت پذیرش خالی است. مقادیر:
+  `no_face`، `multiple_faces`، `low_confidence`، `not_half_body`،
+  `glasses_detected`، `smiling`. خطاهای تعداد چهره دقیقاً یک دلیل برمی‌گردانند؛
+  خطاهای ویژگی می‌توانند هم‌زمان ظاهر شوند.
 
-## Portrait Verification Endpoint
+## نقطهٔ پایانی بررسی پرتره
 
 ### `POST /v1/portrait`
 
-Request (`multipart/form-data`):
+درخواست (`multipart/form-data`):
 
-- `image` (required, file) — JPEG or PNG, at most 10 MB. One image only.
+- `image` (الزامی، فایل) — JPEG یا PNG، حداکثر ۱۰ مگابایت. فقط یک تصویر.
 
-Response `200`: `PortraitResponse` above, evaluated with the currently active
-thresholds.
+پاسخ `200`: همان `PortraitResponse` بالا که با آستانه‌های فعال فعلی ارزیابی شده
+است.
 
-Errors: `401`, `413`, `415`, `422` (empty/corrupt image or missing field), `500`.
-Never treats an error as approval.
+خطاها: `401`، `413`، `415`، `422` (تصویر خالی/خراب یا فیلد مفقود) و `500`. هیچ
+خطایی هرگز به‌عنوان تأیید تلقی نمی‌شود.
 
-## Document Verification Endpoint
+## نقطهٔ پایانی اعتبارسنجی مدارک
 
 ### `POST /v1/verify`
 
-> **Current status: stub.** The endpoint validates the request, then always
-> responds with `decision: "uncertain"`, `document_type: "unknown"` per document,
-> and empty `fields`. The UI communicates this limitation as expected behavior,
-> not an error.
+> **وضعیت فعلی: نمونهٔ آزمایشی (stub).** این نقطهٔ پایانی درخواست را اعتبارسنجی
+> می‌کند و سپس همیشه با `decision: "uncertain"`، `document_type: "unknown"` برای
+> هر سند و `fields` خالی پاسخ می‌دهد. رابط کاربری این محدودیت را به‌عنوان رفتار
+> مورد انتظار و نه خطا نمایش می‌دهد.
 
-Request (`multipart/form-data`):
+درخواست (`multipart/form-data`):
 
-- `images` (required, repeatable file field) — 1 to 5 document images, JPEG or
-  PNG, each at most 10 MB. Files are appended under the same field name
-  `images`; response documents are returned in upload order.
-- `reference` (required, **JSON string**) — trusted identity data containing at
-  least one of the allowed keys (unknown keys rejected):
+- `images` (الزامی، فیلد فایل تکرارشدنی) — ۱ تا ۵ تصویر مدرک، JPEG یا PNG، هر
+  کدام حداکثر ۱۰ مگابایت. فایل‌ها با همان نام فیلد `images` افزوده می‌شوند؛
+  اسناد پاسخ به ترتیب بارگذاری برگردانده می‌شوند.
+- `reference` (الزامی، **رشتهٔ JSON**) — اطلاعات هویتی مورد اعتماد شامل حداقل یکی
+  از کلیدهای مجاز (کلیدهای ناشناخته رد می‌شوند):
 
-| Key | Rules |
-| --- | ----- |
-| `national_id` | Exactly 10 digits (`^\d{10}$`) |
-| `first_name` | 1–100 characters after trimming |
-| `last_name` | 1–100 characters after trimming |
-| `father_name` | 1–100 characters after trimming |
-| `birth_certificate_number` | 1–100 characters after trimming |
-| `birth_date` | Jalali date format `YYYY/MM/DD` (format checked only) |
+| کلید | قواعد |
+| --- | --- |
+| `national_id` | دقیقاً ۱۰ رقم (`^\d{10}$`) |
+| `first_name` | ۱ تا ۱۰۰ نویسه پس از حذف فاصله‌های اضافه |
+| `last_name` | ۱ تا ۱۰۰ نویسه پس از حذف فاصله‌های اضافه |
+| `father_name` | ۱ تا ۱۰۰ نویسه پس از حذف فاصله‌های اضافه |
+| `birth_certificate_number` | ۱ تا ۱۰۰ نویسه پس از حذف فاصله‌های اضافه |
+| `birth_date` | قالب تاریخ شمسی `YYYY/MM/DD` (فقط قالب بررسی می‌شود) |
 
-Example `reference` form field value:
+نمونهٔ مقدار فیلد فرم `reference`:
 
 ```json
 {"national_id": "0012345678", "first_name": "Ali", "birth_date": "1370/05/12"}
 ```
 
-The frontend trims values, omits empty fields from the JSON object, rejects
-invalid formats before submitting, and sends the serialized JSON string as the
-`reference` field.
+فرانت‌اند مقادیر را حذف فاصله‌های اضافه می‌کند، فیلدهای خالی را از شیء JSON حذف
+می‌کند، قالب‌های نامعتبر را پیش از ارسال رد می‌کند و رشتهٔ JSON سریال‌شده را به
+عنوان فیلد `reference` می‌فرستد.
 
-Response `200`: `VerifyResponse`
+پاسخ `200`: `VerifyResponse`
 
 ```json
 {
@@ -292,42 +297,40 @@ Response `200`: `VerifyResponse`
 }
 ```
 
-- `decision`: `pass` if all documents pass; `fail` if any document fails;
-  `uncertain` otherwise.
-- `documents[]`: `filename` (string or null), `document_type` (category key or
-  `unknown`), `type_confidence` (0–1 or null), `decision`, and `fields[]`.
-- `fields[]`: `name`, `status` (`match` | `mismatch` | `unreadable` |
-  `not_provided`), `extracted_value` (string or null), `confidence` (0–1 or
+- `decision`: در صورت عبور همهٔ اسناد `pass`؛ در صورت رد حداقل یک سند `fail`؛ در
+  غیر این صورت `uncertain`.
+- `documents[]`: شامل `filename` (رشته یا null)، `document_type` (کلید دسته یا
+  `unknown`)، `type_confidence` (۰ تا ۱ یا null)، `decision` و `fields[]`.
+- `fields[]`: شامل `name`، `status` (`match` | `mismatch` | `unreadable` |
+  `not_provided`)، `extracted_value` (رشته یا null) و `confidence` (۰ تا ۱ یا
   null).
 
-Errors: `401`, `413` (any image over 10 MB), `415` (non-JPEG/PNG), `422`
-(invalid/empty reference JSON, reference field validation list, more than 5
-images, missing form fields), `500`.
+خطاها: `401`، `413` (هر تصویر بیش از ۱۰ مگابایت)، `415` (غیر JPEG/PNG)، `422`
+(JSON نامعتبر/خالی `reference`، فهرست خطاهای اعتبارسنجی فیلد مرجع، بیش از ۵
+تصویر، فیلدهای فرم مفقود) و `500`.
 
-## Multipart Upload Conventions
+## قراردادهای بارگذاری multipart
 
-- The API accepts `multipart/form-data` with JPEG (`image/jpeg`) or PNG
-  (`image/png`) files only, maximum 10 MB per file.
-- Portrait endpoints accept one image under the field name `image`.
-- Verification accepts one to five images under the repeated field name
-  `images`.
-- JSON fields embedded in multipart forms (`thresholds`, `reference`) are sent
-  as **JSON strings**, never nested multipart objects.
-- The frontend sends `FormData` directly through `fetch` and never sets the
-  `Content-Type` header manually, so the browser supplies the correct multipart
-  boundary.
-- Client-side validation mirrors the backend limits (non-empty file, MIME type
-  JPEG/PNG, ≤ 10 MB, ≤ 5 verification images, reference formats) and shows
-  field/file-specific messages before sending. Backend `413`, `415`, and `422`
-  responses are still displayed when returned.
+- API فقط `multipart/form-data` با فایل‌های JPEG (`image/jpeg`) یا PNG
+  (`image/png`) و حداکثر ۱۰ مگابایت برای هر فایل را می‌پذیرد.
+- نقاط پایانی پرتره یک تصویر را با نام فیلد `image` می‌پذیرند.
+- اعتبارسنجی مدارک یک تا پنج تصویر را با نام فیلد تکرارشدنی `images` می‌پذیرد.
+- فیلدهای JSON جاسازی‌شده در فرم‌های multipart (`thresholds`، `reference`) به‌صورت
+  **رشتهٔ JSON** ارسال می‌شوند، هرگز به‌صورت شیء تودرتوی multipart.
+- فرانت‌اند `FormData` را مستقیماً از طریق `fetch` می‌فرستد و هرگز هدر
+  `Content-Type` را دستی تنظیم نمی‌کند تا مرورگر مرز صحیح multipart را فراهم کند.
+- اعتبارسنجی سمت کلاینت آینهٔ محدودیت‌های سرور است (فایل غیرخالی، نوع MIME
+  JPEG/PNG، حداکثر ۱۰ مگابایت، حداکثر ۵ تصویر اعتبارسنجی، قالب‌های مرجع) و پیش از
+  ارسال پیام‌های مخصوص هر فیلد/فایل را نمایش می‌دهد. پاسخ‌های `413`، `415` و `422`
+  سرور نیز هنگام بازگشت نمایش داده می‌شوند.
 
-## Error Handling
+## مدیریت خطا
 
-FastAPI error responses use `{"detail": ...}`:
+پاسخ‌های خطای FastAPI از شکل `{"detail": ...}` استفاده می‌کنند:
 
-- **String detail** for business errors (401, 409, 413, 415, and some 422s), e.g.
-  `{"detail": "At most 5 images are allowed."}`.
-- **List detail** for request validation errors, e.g.:
+- **detail رشته‌ای** برای خطاهای کسب‌وکاری (401، 409، 413، 415 و برخی 422ها)،
+  مثلاً `{"detail": "At most 5 images are allowed."}`.
+- **detail فهرستی** برای خطاهای اعتبارسنجی درخواست، مثلاً:
 
 ```json
 {
@@ -341,33 +344,35 @@ FastAPI error responses use `{"detail": ...}`:
 }
 ```
 
-The client (`src/lib/api/api-error.ts`) normalizes both shapes into `ApiError`
-with the HTTP status and structured issues. Error messages presented in the UI
-are localized to Persian: known backend details (invalid credentials,
-unauthenticated, version conflicts with expected/received versions, upload
-size/type errors, too many images, internal errors) are translated, validation
-issue locations are mapped to Persian field labels, and validation messages are
-translated or replaced with a safe Persian fallback. Network failures become a
-network-kind `ApiError` with a Persian message; malformed JSON or schema
-mismatches become `invalid-response` errors. The UI surfaces errors inline in
-alerts and/or toast notifications and never treats failures as approvals.
-Request and response payloads themselves remain unchanged and use the original
-API field names and numeric values.
+کلاینت (`src/lib/api/api-error.ts`) هر دو شکل را به `ApiError` همراه با وضعیت HTTP
+و خطاهای ساخت‌یافته تبدیل می‌کند. پیام‌های خطای نمایش‌داده‌شده در رابط کاربری به
+فارسی بومی‌سازی می‌شوند: جزئیات شناخته‌شدهٔ سرور (اطلاعات ورود نادرست، عدم احراز
+هویت، تداخل نسخه همراه با نسخهٔ مورد انتظار/دریافتی، خطاهای حجم/نوع بارگذاری،
+تعداد زیاد تصاویر و خطاهای داخلی) ترجمه می‌شوند، محل خطاهای اعتبارسنجی به
+برچسب‌های فیلد فارسی نگاشت می‌شود و پیام‌های اعتبارسنجی ترجمه یا با پیام جایگزین
+امن فارسی جایگزین می‌شوند. خطاهای شبکه به `ApiError` از نوع `network` با پیام
+فارسی و JSON خراب یا عدم تطابق اسکیما به خطای `invalid-response` تبدیل می‌شوند.
+رابط کاربری خطاها را به‌صورت درون‌خطی در هشدارها و/یا اعلان‌های Toast نمایش
+می‌دهد و هرگز خطا را تأیید تلقی نمی‌کند. خود بارهای درخواست و پاسخ بدون تغییر
+می‌مانند و از نام فیلدها و مقادیر عددی اصلی API استفاده می‌کنند.
 
-## Version Conflict Handling
+## مدیریت تداخل نسخه
 
-1. `GET /v1/admin/portrait/settings` returns `version`; the settings store keeps
-   the entire baseline response.
-2. `PUT /v1/admin/portrait/settings` and `POST .../reset` include that exact
-   `version`.
-3. On `200`, the store adopts the returned response (including the incremented
-   version) as the new baseline and clears dirty state.
-4. On `409`, the store records the conflict message (localized to Persian, e.g.
-   «تنظیمات در جای دیگری تغییر کرده است (نسخه فعلی سرور: ۲، نسخه ارسال‌شده: ۱)»),
-   keeps the administrator's draft on screen, keeps the old baseline version,
-   and disables saving and resetting. It does **not** retry or overwrite.
-5. The UI shows a warning alert explaining that settings changed elsewhere and
-   offers **بارگذاری آخرین تنظیمات** (Reload latest settings), which calls `GET`
-   again, replaces the baseline and draft with the latest server state, and
-   clears the conflict. After reloading, editing and saving (with the new
-   version) works again.
+1. `GET /v1/admin/portrait/settings` مقدار `version` را برمی‌گرداند؛ store
+   تنظیمات کل پاسخ پایه را نگه می‌دارد.
+2. `PUT /v1/admin/portrait/settings` و `POST .../reset` همان `version` دقیق را
+   ارسال می‌کنند.
+3. در پاسخ `200`، store پاسخ برگشتی (شامل نسخهٔ افزایش‌یافته) را به‌عنوان پایهٔ
+   جدید می‌پذیرد و وضعیت «تغییر ذخیره‌نشده» را پاک می‌کند.
+4. در پاسخ `409`، store پیام تداخل را ثبت می‌کند (بومی‌سازی‌شده به فارسی، مثلاً
+   «تنظیمات در جای دیگری تغییر کرده است (نسخه فعلی سرور: ۲، نسخه ارسال‌شده: ۱)»)،
+   پیش‌نویس مدیر را روی صفحه نگه می‌دارد، نسخهٔ پایهٔ قدیمی را حفظ می‌کند و ذخیره و
+   بازنشانی را غیرفعال می‌نماید. این وضعیت **هرگز** دوباره تلاش یا بازنویسی
+   نمی‌کند.
+5. رابط کاربری یک هشدار نمایش می‌دهد که تنظیمات در جای دیگری تغییر کرده‌اند و
+   گزینهٔ **بارگذاری آخرین تنظیمات** را ارائه می‌کند که دوباره `GET` را صدا
+   می‌زند، پایه و پیش‌نویس را با آخرین وضعیت سرور جایگزین می‌کند و تداخل را پاک
+   می‌نماید. پس از بارگذاری مجدد، ویرایش و ذخیره (با نسخهٔ جدید) دوباره کار
+   می‌کند.
+
+</div>

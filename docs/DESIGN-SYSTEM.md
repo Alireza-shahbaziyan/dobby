@@ -1,343 +1,349 @@
-# Design System
+<div dir="rtl" align="right">
 
-Dobby's interface is a minimal, functional Persian administration console
-designed for comfortable extended use across desktop, tablet, and mobile. The
-entire UI is Persian and right-to-left: the document is rendered as
-`<html lang="fa" dir="rtl">`, uses the local Pofak typeface, and formats
-user-facing numbers, percentages, and dates with Persian locale conventions.
-Styling uses Tailwind CSS 4 utilities mapped to semantic CSS variables; no
-component hardcodes palette colors, and all three themes update the entire
-application through the `data-theme` attribute on `<html>`.
+# سیستم طراحی
 
-## Theme Architecture
+رابط کاربری دابی یک کنسول مدیریتی فارسی، مینیمال و کاربردی است که برای استفادهٔ
+طولانی و راحت روی دسکتاپ، تبلت و موبایل طراحی شده است. کل رابط کاربری فارسی و
+راست‌به‌چپ است: سند به‌صورت `<html lang="fa" dir="rtl">` رندر می‌شود، از قلم محلی
+Pofak استفاده می‌کند و اعداد، درصدها و تاریخ‌های قابل مشاهده برای کاربر را با
+قراردادهای زبان فارسی قالب‌بندی می‌نماید. استایل‌دهی با ابزارهای Tailwind CSS 4
+نگاشت‌شده به متغیرهای CSS معنایی انجام می‌شود؛ هیچ مؤلفه‌ای رنگ پالت را ثابت در
+کد ندارد و هر سه پوسته از طریق ویژگی `data-theme` روی `<html>` کل برنامه را تغییر
+می‌دهند.
 
-- Tokens live in `src/App.css` as CSS custom properties on `:root` (Light
-  default) and `:root[data-theme='dark']` / `:root[data-theme='chocolate']`.
-- Tailwind utilities are generated from those tokens with `@theme inline`
-  (for example `--color-bg: var(--bg)` enables `bg-bg`, `text-fg`,
-  `border-border`, `bg-surface`, `bg-primary`, `text-muted`, etc.).
-- `src/lib/theme/theme.ts` defines the `Theme` union, theme metadata, storage
-  key `dobby.theme`, `readStoredTheme`, `applyTheme`, and the theme store.
-  Switching themes updates `document.documentElement.dataset.theme` and
-  `color-scheme`, and persists the choice in `localStorage`.
-- Light is the default for first-time visitors or invalid stored values.
-- `src/Document.tsx` includes a small inline script that reads `dobby.theme` and
-  sets `data-theme` before first paint to avoid a light-theme flash on reload.
-- `ThemeSelector` in the application header is a native `<select>` labeled
-  «رنگ قالب» listing the Persian theme names روشن (Light), تیره (Dark), and
-  شکلاتی (Chocolate).
+## معماری پوسته
 
-### Shared semantic tokens
+- توکن‌ها در `src/App.css` به‌صورت ویژگی‌های سفارشی CSS روی `:root` (پیش‌فرض
+  روشن) و `:root[data-theme='dark']` / `:root[data-theme='chocolate']` قرار دارند.
+- ابزارهای Tailwind از این توکن‌ها با `@theme inline` تولید می‌شوند (برای مثال
+  `--color-bg: var(--bg)` ابزارهای `bg-bg`، `text-fg`، `border-border`،
+  `bg-surface`، `bg-primary` و `text-muted` را فعال می‌کند).
+- `src/lib/theme/theme.ts` اتحاد نوع `Theme`، فرادادهٔ پوسته، کلید ذخیره‌سازی
+  `dobby.theme`، `readStoredTheme`، `applyTheme` و store پوسته را تعریف می‌کند.
+  تغییر پوسته، `document.documentElement.dataset.theme` و `color-scheme` را
+  به‌روزرسانی کرده و انتخاب را در `localStorage` ذخیره می‌کند.
+- پوستهٔ روشن برای بازدیدکنندهٔ نخستین بار یا مقادیر ذخیره‌شدهٔ نامعتبر پیش‌فرض
+  است.
+- `src/Document.tsx` یک اسکریپت درون‌خطی کوچک دارد که `dobby.theme` را می‌خواند و
+  پیش از اولین رندر، `data-theme` را تنظیم می‌کند تا هنگام بارگذاری مجدد، پوستهٔ
+  روشن لحظه‌ای نمایش داده نشود.
+- مؤلفهٔ `ThemeSelector` در هدر برنامه یک `<select>` بومی با برچسب «رنگ قالب» است
+  که نام‌های فارسی پوسته‌ها یعنی روشن، تیره و شکلاتی را فهرست می‌کند.
 
-| Token | Purpose |
+### توکن‌های معنایی مشترک
+
+| توکن | کاربرد |
 | --- | --- |
-| `--bg` | Page background |
-| `--surface` | Cards, sidebar, header, inputs |
-| `--surface-elevated` | Nested panels, hover surfaces, pressed areas |
-| `--primary` / `--primary-hover` / `--primary-soft` | Brand actions, active links, focus accents |
-| `--on-primary` | Text/icon color on primary fills |
-| `--accent` | Theme accent (used sparingly; e.g. chocolate palette) |
-| `--fg` | Primary text |
-| `--muted` | Secondary text, hints, metadata |
-| `--border` / `--border-strong` | Dividers, card borders, input borders |
-| `--danger` / `--danger-soft` / `--danger-fg` | Error states, destructive actions, rejection badges |
-| `--success` / `--success-soft` / `--success-fg` | Accepted states, success badges |
-| `--warning` / `--warning-soft` / `--warning-fg` | Warnings, uncertain results, conflicts |
-| `--ring` | Focus ring color |
-| `--overlay` | Modal/drawer backdrop |
-| `--elevation-card` / `--elevation-popover` | Card elevation vs. overlay elevation; mapped to the `shadow-card` / `shadow-popover` utilities via `@theme inline` |
+| `--bg` | پس‌زمینهٔ صفحه |
+| `--surface` | کارت‌ها، نوار کناری، هدر و ورودی‌ها |
+| `--surface-elevated` | پنل‌های تودرتو، سطوح هاور و نواحی فشرده |
+| `--primary` / `--primary-hover` / `--primary-soft` | کنش‌های برند، لینک‌های فعال و تأکید فوکوس |
+| `--on-primary` | رنگ متن/آیکون روی زمینهٔ اصلی |
+| `--accent` | رنگ تأکیدی پوسته (کم‌مصرف؛ مثلاً در پالت شکلاتی) |
+| `--fg` | متن اصلی |
+| `--muted` | متن ثانویه، راهنماها و فراداده |
+| `--border` / `--border-strong` | جداکننده‌ها، حاشیهٔ کارت‌ها و ورودی‌ها |
+| `--danger` / `--danger-soft` / `--danger-fg` | حالت‌های خطا، کنش‌های مخرب و نشان‌های رد |
+| `--success` / `--success-soft` / `--success-fg` | حالت‌های پذیرش و نشان‌های موفقیت |
+| `--warning` / `--warning-soft` / `--warning-fg` | هشدارها، نتایج غیرقطعی و تداخل‌ها |
+| `--ring` | رنگ حلقهٔ فوکوس |
+| `--overlay` | پس‌زمینهٔ دیالوگ و کشو |
+| `--elevation-card` / `--elevation-popover` | سایهٔ کارت در برابر سایهٔ عناصر شناور؛ از طریق `@theme inline` به ابزارهای `shadow-card` / `shadow-popover` نگاشت می‌شوند |
 
-## Color Palettes
+## پالت‌های رنگ
 
-### Light (default)
+### روشن (پیش‌فرض)
 
-| Token | Value |
+| توکن | مقدار |
 | --- | --- |
-| Background | `#F8FAFC` |
-| Surface | `#FFFFFF` |
-| Surface elevated | `#FFFFFF` |
-| Primary | `#4F46E5` |
-| Primary hover | `#4338CA` |
-| Primary soft | `#EEF2FF` |
-| On primary | `#FFFFFF` |
-| Accent | `#6366F1` |
-| Text | `#0F172A` |
-| Muted | `#64748B` |
-| Border | `#E2E8F0` |
-| Border strong | `#CBD5E1` |
-| Danger / soft / fg | `#DC2626` / `#FEF2F2` / `#991B1B` |
-| Success / soft / fg | `#059669` / `#ECFDF5` / `#065F46` |
-| Warning / soft / fg | `#B45309` / `#FFFBEB` / `#92400E` |
-| Ring | `#6366F1` |
-| Overlay | `rgba(15, 23, 42, 0.5)` |
+| پس‌زمینه | `#F8FAFC` |
+| سطح | `#FFFFFF` |
+| سطح برجسته | `#FFFFFF` |
+| اصلی | `#4F46E5` |
+| اصلی (هاور) | `#4338CA` |
+| اصلی (ملایم) | `#EEF2FF` |
+| متن روی اصلی | `#FFFFFF` |
+| تأکیدی | `#6366F1` |
+| متن | `#0F172A` |
+| متن کم‌رنگ | `#64748B` |
+| حاشیه | `#E2E8F0` |
+| حاشیهٔ قوی | `#CBD5E1` |
+| خطر / ملایم / متن | `#DC2626` / `#FEF2F2` / `#991B1B` |
+| موفقیت / ملایم / متن | `#059669` / `#ECFDF5` / `#065F46` |
+| هشدار / ملایم / متن | `#B45309` / `#FFFBEB` / `#92400E` |
+| حلقهٔ فوکوس | `#6366F1` |
+| پردهٔ پوششی | `rgba(15, 23, 42, 0.5)` |
 
-### Dark
+### تیره
 
-| Token | Value |
+| توکن | مقدار |
 | --- | --- |
-| Background | `#0B1120` |
-| Surface | `#111827` |
-| Surface elevated | `#1E293B` |
-| Primary | `#818CF8` |
-| Primary hover | `#A5B4FC` |
-| Primary soft | `rgba(129, 140, 248, 0.14)` |
-| On primary | `#0B1120` |
-| Accent | `#A5B4FC` |
-| Text | `#F1F5F9` |
-| Muted | `#94A3B8` |
-| Border | `#334155` |
-| Border strong | `#475569` |
-| Danger / soft / fg | `#F87171` / `rgba(248,113,113,0.12)` / `#FCA5A5` |
-| Success / soft / fg | `#34D399` / `rgba(52,211,153,0.12)` / `#6EE7B7` |
-| Warning / soft / fg | `#FBBF24` / `rgba(251,191,36,0.12)` / `#FDE68A` |
-| Ring | `#A5B4FC` |
-| Overlay | `rgba(2, 6, 23, 0.7)` |
+| پس‌زمینه | `#0B1120` |
+| سطح | `#111827` |
+| سطح برجسته | `#1E293B` |
+| اصلی | `#818CF8` |
+| اصلی (هاور) | `#A5B4FC` |
+| اصلی (ملایم) | `rgba(129, 140, 248, 0.14)` |
+| متن روی اصلی | `#0B1120` |
+| تأکیدی | `#A5B4FC` |
+| متن | `#F1F5F9` |
+| متن کم‌رنگ | `#94A3B8` |
+| حاشیه | `#334155` |
+| حاشیهٔ قوی | `#475569` |
+| خطر / ملایم / متن | `#F87171` / `rgba(248,113,113,0.12)` / `#FCA5A5` |
+| موفقیت / ملایم / متن | `#34D399` / `rgba(52,211,153,0.12)` / `#6EE7B7` |
+| هشدار / ملایم / متن | `#FBBF24` / `rgba(251,191,36,0.12)` / `#FDE68A` |
+| حلقهٔ فوکوس | `#A5B4FC` |
+| پردهٔ پوششی | `rgba(2, 6, 23, 0.7)` |
 
-### Chocolate
+### شکلاتی
 
-| Token | Value |
+| توکن | مقدار |
 | --- | --- |
-| Background | `#211712` |
-| Surface | `#30221B` |
-| Surface elevated | `#3D2B21` |
-| Primary | `#C58B5B` |
-| Primary hover | `#D49B6A` |
-| Primary soft | `rgba(197, 139, 91, 0.16)` |
-| On primary | `#211712` |
-| Accent | `#E4B985` |
-| Text | `#F7EDE3` |
-| Muted | `#B9A394` |
-| Border | `#584132` |
-| Border strong | `#6F5441` |
-| Danger / soft / fg | `#F08A7A` / `rgba(240,138,122,0.13)` / `#F8B4A8` |
-| Success / soft / fg | `#8FC79A` / `rgba(143,199,154,0.13)` / `#B7DEC0` |
-| Warning / soft / fg | `#E4B985` / `rgba(228,185,133,0.14)` / `#F0D4B0` |
-| Ring | `#E4B985` |
-| Overlay | `rgba(18, 10, 6, 0.72)` |
+| پس‌زمینه | `#211712` |
+| سطح | `#30221B` |
+| سطح برجسته | `#3D2B21` |
+| اصلی | `#C58B5B` |
+| اصلی (هاور) | `#D49B6A` |
+| اصلی (ملایم) | `rgba(197, 139, 91, 0.16)` |
+| متن روی اصلی | `#211712` |
+| تأکیدی | `#E4B985` |
+| متن | `#F7EDE3` |
+| متن کم‌رنگ | `#B9A394` |
+| حاشیه | `#584132` |
+| حاشیهٔ قوی | `#6F5441` |
+| خطر / ملایم / متن | `#F08A7A` / `rgba(240,138,122,0.13)` / `#F8B4A8` |
+| موفقیت / ملایم / متن | `#8FC79A` / `rgba(143,199,154,0.13)` / `#B7DEC0` |
+| هشدار / ملایم / متن | `#E4B985` / `rgba(228,185,133,0.14)` / `#F0D4B0` |
+| حلقهٔ فوکوس | `#E4B985` |
+| پردهٔ پوششی | `rgba(18, 10, 6, 0.72)` |
 
-All themes define `color-scheme` so native controls (selects, number inputs,
-scrollbars) match the active theme. All three palettes are unchanged for the
-Persian/RTL version; contrast and typography work identically across themes.
+همهٔ پوسته‌ها `color-scheme` را تعریف می‌کنند تا کنترل‌های بومی (انتخابگرها،
+ورودی‌های عددی و نوارهای پیمایش) با پوستهٔ فعال هماهنگ باشند. هر سه پالت برای نسخهٔ
+فارسی/RTL بدون تغییر مانده‌اند؛ کنتراست و تایپوگرافی در همهٔ پوسته‌ها یکسان عمل
+می‌کنند.
 
-## Typography
+## تایپوگرافی
 
-### Pofak font family
+### خانوادهٔ قلم Pofak
 
-The local **Pofak** font files in `src/styles/Pofak/` are declared in
-`src/App.css` with `@font-face` (`format('truetype')`, `font-display: swap`).
-No external font is downloaded or installed.
+فایل‌های محلی قلم **Pofak** در `src/styles/Pofak/` با `@font-face` در
+`src/App.css` اعلان شده‌اند (`format('truetype')`، `font-display: swap`). هیچ قلم
+خارجی دانلود یا نصب نمی‌شود.
 
-| File | Declared weight | Role |
+| فایل | وزن اعلان‌شده | نقش |
 | --- | --- | --- |
 | `Pofak-Tanin.ttf` | 100 | Thin |
 | `Pofak-Ultralight.ttf` | 200 | UltraLight |
 | `Pofak-Light.ttf` | 300 | Light |
-| `Pofak- Regular.ttf` | 400 | Regular / body text |
-| `Pofak-Medium.ttf` | 500 | Medium / form labels, buttons, nav items |
-| `Pofak-DemiBold.ttf` | 600 | DemiBold / section headings, semibold |
-| `Pofak-ExtraBold.ttf` | 700 | Bold headings/actions |
+| `Pofak- Regular.ttf` | 400 | Regular / متن بدنه |
+| `Pofak-Medium.ttf` | 500 | Medium / برچسب فرم، دکمه و ناوبری |
+| `Pofak-DemiBold.ttf` | 600 | DemiBold / عنوان بخش‌ها، نیمه‌ضخیم |
+| `Pofak-ExtraBold.ttf` | 700 | عنوان‌ها و کنش‌های ضخیم |
 | `Pofak- Black.ttf` | 900 | Black |
 
-- **Sans stack** (`--font-sans-stack`, exposed as `font-sans`): `'Pofak',
+- **پشتهٔ Sans** (`--font-sans-stack` که با `font-sans` در دسترس است): `'Pofak',
   ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-  Roboto, 'Helvetica Neue', Arial, sans-serif`. Pofak is the primary font
-  everywhere, including numeric inputs and Persian digits.
-- **Mono stack** (`--font-mono-stack`, exposed as `font-mono`): `ui-monospace,
-  SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace`, used
-  only for technical Latin identifiers (endpoint paths, API base URL, request
-  IDs, raw enum codes, environment snippets) wrapped in `<bdi dir="ltr">`. User
-  data such as extracted Persian names and configuration values uses Pofak, not
-  the mono stack.
-- Base body text uses `line-height: 1.75` and `text-align: start` for readable
-  Persian paragraphs.
-- **No letter-spacing (`tracking-*`) or `uppercase` transforms on Persian
-  text**; letter-spacing is avoided so Persian letter joining and word shapes
-  stay natural. Headings use weight and size, not tracking, for hierarchy.
+  Roboto, 'Helvetica Neue', Arial, sans-serif`. قلم Pofak در همه‌جا از جمله
+  ورودی‌های عددی و ارقام فارسی، قلم اصلی است.
+- **پشتهٔ Mono** (`--font-mono-stack` که با `font-mono` در دسترس است):
+  `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+  monospace` که فقط برای شناسه‌های فنی لاتین (مسیر نقاط پایانی، نشانی پایهٔ API،
+  شناسه‌های درخواست، کدهای خام enum و قطعه‌کدهای محیطی) داخل `<bdi dir="ltr">`
+  استفاده می‌شود. داده‌های کاربر مانند نام‌های فارسی استخراج‌شده و مقادیر پیکربندی
+  از Pofak استفاده می‌کنند، نه پشتهٔ Mono.
+- متن پایهٔ بدنه از `line-height: 1.75` و `text-align: start` برای پاراگراف‌های
+  خوانای فارسی استفاده می‌کند.
+- **هیچ فاصله‌گذاری حروف (`tracking-*`) یا تبدیل `uppercase` روی متن فارسی اعمال
+  نمی‌شود**؛ فاصله‌گذاری حروف حذف شده تا اتصال حروف فارسی و شکل کلمات طبیعی بماند.
+  سلسله‌مراتب عنوان‌ها با وزن و اندازه انجام می‌شود، نه با tracking.
 
-### Typography scale
+### مقیاس تایپوگرافی
 
-| Element | Classes |
+| عنصر | کلاس‌ها |
 | --- | --- |
-| Page heading | `text-2xl font-semibold` |
-| Login hero heading | `text-3xl font-semibold leading-tight` |
-| Section/card heading | `text-base font-semibold` |
-| Body/descriptions | `text-sm leading-relaxed` |
-| Form labels | `text-sm font-medium` |
-| Buttons | `text-sm font-medium` (large buttons `text-sm`, small `text-xs`) |
-| Navigation items | `text-sm font-medium` |
-| Sidebar section labels | `text-[11px] font-semibold text-muted` |
-| Captions, hints, errors | `text-xs` (errors `font-medium text-danger`) |
-| Metadata labels | `text-xs font-medium text-muted` |
-| Data/readouts (thresholds, percentages, versions) | `text-sm font-medium tabular-nums` with Persian digits |
-| Technical code/URLs | `font-mono` with `dir="ltr"` / `<bdi>` |
+| عنوان صفحه | `text-2xl font-semibold` |
+| عنوان اصلی صفحهٔ ورود | `text-3xl font-semibold leading-tight` |
+| عنوان بخش/کارت | `text-base font-semibold` |
+| متن بدنه/توضیحات | `text-sm leading-relaxed` |
+| برچسب فرم | `text-sm font-medium` |
+| دکمه‌ها | `text-sm font-medium` (دکمه بزرگ `text-sm`، کوچک `text-xs`) |
+| آیتم‌های ناوبری | `text-sm font-medium` |
+| برچسب بخش‌های نوار کناری | `text-[11px] font-semibold text-muted` |
+| توضیحات، راهنماها و خطاها | `text-xs` (خطاها `font-medium text-danger`) |
+| برچسب‌های فراداده | `text-xs font-medium text-muted` |
+| داده/خوانش‌ها (آستانه‌ها، درصدها، نسخه‌ها) | `text-sm font-medium tabular-nums` با ارقام فارسی |
+| کد/نشانی فنی | `font-mono` همراه با `dir="ltr"` / `<bdi>` |
 
-## RTL Layout and Bidirectional Text
+## چیدمان RTL و متن دوجهته
 
-- **Global direction**: `Document.tsx` outputs `<html lang="fa" dir="rtl">`; the
-  prism shell preserves it. `body` uses `text-align: start`.
-- **Logical properties only**: layout code uses logical Tailwind utilities:
-  `ms-*`/`me-*`, `ps-*`/`pe-*`, `start-*`/`end-*`, `border-s`/`border-e`,
-  `text-start`/`text-end`. Physical `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`,
-  `right-*`, `text-left`, and `text-right` are not used in components.
-- **Sidebar and drawer**: in RTL the inline start is the right side, so the
-  desktop sidebar (first grid column) renders on the right with `border-e`. The
-  mobile drawer is anchored `inset-y-0 start-0` (right edge) with `border-e`; its
-  close button is positioned at `end-3` (left edge of the drawer).
-- **Header and controls**: the theme selector places its palette icon at
-  `start-2.5`, chevron at `end-2.5`, and uses `ps-8 pe-8`; the text-field suffix
-  (password visibility toggle) is anchored `end-0` with `pe-10` input padding.
-  Sliders are `direction: rtl` so minimum is on the right and maximum on the
-  left; numeric threshold inputs are `dir="ltr"` with centered text to keep
-  decimal values stable.
-- **Dialogs, toasts, selects**: portals inherit document direction. Dialog
-  titles/body align right; actions are placed at logical end (`justify-end`);
-  toast viewport is anchored `inset-x-0 bottom-0` with `items-end`; the native
-  `<select>` is styled with logical padding and custom chevron.
-- **Icons**: directional icons are mirrored only when their meaning requires it
-  (`IconLogout`, `IconRotateCcw`, `IconRefresh` via the `.icon-flip-rtl` utility
-  that applies `scaleX(-1)` under `[dir='rtl']`, and the overview link uses
-  `IconArrowLeft` with a leftward hover shift). Non-directional icons (eye,
-  lock, upload, file, trash, shield, face scan, sliders, palette, close, menu)
-  are not mirrored.
-- **Bidirectional isolation**: technical Latin text inside Persian sentences is
-  wrapped in `<bdi dir="ltr">` (endpoint paths with method, `HttpOnly`,
-  `SameSite`, `OCR`, `stub`, usernames, filenames, raw reason/document codes,
-  request IDs, API base URL, `.env` snippets). Numeric fields and Latin
-  usernames are isolated via `dir="ltr"` where needed; the surrounding Persian
-  labels remain RTL.
+- **جهت سراسری**: `Document.tsx` مقدار `<html lang="fa" dir="rtl">` را تولید
+  می‌کند و پوستهٔ prism آن را حفظ می‌کند. `body` از `text-align: start` استفاده
+  می‌نماید.
+- **فقط ویژگی‌های منطقی**: کد چیدمان از ابزارهای منطقی Tailwind استفاده می‌کند:
+  `ms-*`/`me-*`، `ps-*`/`pe-*`، `start-*`/`end-*`، `border-s`/`border-e`،
+  `text-start`/`text-end`. کلاس‌های فیزیکی `ml-*`، `mr-*`، `pl-*`، `pr-*`،
+  `left-*`، `right-*`، `text-left` و `text-right` در مؤلفه‌ها استفاده نمی‌شوند.
+- **نوار کناری و کشو**: در RTL شروع inline سمت راست است؛ بنابراین نوار کناری
+  دسکتاپ (ستون اول grid) با `border-e` در سمت راست رندر می‌شود. کشوی موبایل با
+  `inset-y-0 start-0` در لبهٔ راست قرار می‌گیرد و `border-e` دارد؛ دکمهٔ بستن آن در
+  `end-3` (لبهٔ چپ کشو) قرار دارد.
+- **هدر و کنترل‌ها**: انتخابگر پوسته آیکون پالت را در `start-2.5`، پیکان را در
+  `end-2.5` و فاصله‌گذاری `ps-8 pe-8` قرار می‌دهد؛ پسوند فیلد متنی (دکمهٔ نمایش
+  رمز عبور) در `end-0` با فاصلهٔ داخلی `pe-10` قرار می‌گیرد. لغزنده‌ها
+  `direction: rtl` دارند تا کمینه در راست و بیشینه در چپ باشد؛ ورودی‌های عددی
+  آستانه‌ها `dir="ltr"` با متن وسط‌چین هستند تا مقادیر اعشاری پایدار بمانند.
+- **دیالوگ‌ها، اعلان‌ها و انتخابگرها**: portalها جهت سند را به ارث می‌برند. عنوان و
+  بدنهٔ دیالوگ راست‌چین است؛ کنش‌ها در انتهای منطقی (`justify-end`) قرار می‌گیرند؛
+  ظرف اعلان‌ها با `inset-x-0 bottom-0` و `items-end` لنگر می‌گیرد؛ `<select>` بومی
+  با فاصلهٔ داخلی منطقی و پیکان سفارشی استایل می‌شود.
+- **آیکون‌ها**: آیکون‌های جهت‌دار فقط زمانی آینه می‌شوند که معنایشان این را ایجاب
+  کند (`IconLogout`، `IconRotateCcw` و `IconRefresh` با ابزار `.icon-flip-rtl` که
+  در `[dir='rtl']` مقدار `scaleX(-1)` را اعمال می‌کند و لینک نمای کلی از
+  `IconArrowLeft` با جابه‌جایی هاور به چپ استفاده می‌کند). آیکون‌های غیرجهت‌دار
+  (چشم، قفل، بارگذاری، فایل، سطل زباله، سپر، اسکن چهره، لغزنده‌ها، پالت، بستن و
+  منو) آینه نمی‌شوند.
+- **جداسازی دوجهته**: متن فنی لاتین داخل جمله‌های فارسی در `<bdi dir="ltr">`
+  قرار می‌گیرد (مسیر نقاط پایانی همراه متد، `HttpOnly`، `SameSite`، `OCR`،
+  `stub`، نام‌های کاربری، نام فایل‌ها، کدهای خام دلیل/سند، شناسه‌های درخواست،
+  نشانی پایهٔ API و قطعه‌کدهای `.env`). فیلدهای عددی و نام‌های کاربری لاتین در صورت
+  نیاز با `dir="ltr"` جداسازی می‌شوند و برچسب‌های فارسی اطراف همچنان راست‌به‌چپ
+  می‌مانند.
 
-## Numbers, Dates, and Mixed Content
+## اعداد، تاریخ‌ها و محتوای ترکیبی
 
-- **Persian numerals**: user-facing numbers, confidence percentages, version
-  numbers, counts, file sizes, and threshold readouts use
-  `Intl.NumberFormat('fa-IR', …)` (`formatNumber`, `formatPercent`) or
-  `toPersianDigits`.
-- **Persian calendar**: update timestamps use
+- **ارقام فارسی**: اعداد قابل مشاهده برای کاربر، درصدهای اطمینان، شمارهٔ نسخه‌ها،
+  شمارش‌ها، حجم فایل‌ها و خوانش‌های آستانه از `Intl.NumberFormat('fa-IR', …)`
+  (`formatNumber`، `formatPercent`) یا `toPersianDigits` استفاده می‌کنند.
+- **تقویم شمسی**: زمان‌های به‌روزرسانی با
   `Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short',
-  calendar: 'persian' })` via `formatDateTime`; empty timestamps display
-  «هرگز به‌روزرسانی نشده».
-- **Inputs & API safety**: numeric threshold and override inputs display Persian
-  digits (for example `۰٫۸`) and accept Persian or Latin digits with `٫` or `.`
-  as decimal separator via `parseLocalizedNumber`. The parsed JavaScript number
-  is what gets stored and sent to the API. Reference fields `national_id`,
-  `birth_date`, and `birth_certificate_number` normalize Persian/Arabic-Indic
-  digits to ASCII digits before validation and JSON serialization, so API
-  payloads keep their documented format and numeric values.
-- **Technical values**: API response values, `version` integers in payloads,
-  request IDs, endpoint paths, and code snippets are never converted before
-  sending; when displayed as technical identifiers they keep their original
-  representation inside LTR isolation.
+  calendar: 'persian' })` از طریق `formatDateTime` قالب‌بندی می‌شوند؛ زمان‌های خالی
+  به‌صورت «هرگز به‌روزرسانی نشده» نمایش داده می‌شوند.
+- **ورودی‌ها و ایمنی API**: ورودی‌های عددی آستانه‌ها و بازنویسی‌ها ارقام فارسی را
+  نمایش می‌دهند (مثلاً `۰٫۸`) و ارقام فارسی یا لاتین با جداکنندهٔ اعشار `٫` یا `.`
+  را از طریق `parseLocalizedNumber` می‌پذیرند. عدد جاوااسکریپت تجزیه‌شده همان چیزی
+  است که ذخیره و به API ارسال می‌شود. فیلدهای مرجع `national_id`، `birth_date` و
+  `birth_certificate_number` ارقام فارسی/عربی-هندی را پیش از اعتبارسنجی و
+  سریال‌سازی JSON به ارقام ASCII نرمال می‌کنند تا بارهای API قالب مستند و مقادیر
+  عددی خود را حفظ کنند.
+- **مقادیر فنی**: مقادیر پاسخ API، اعداد صحیح `version` در بارهای ارسالی،
+  شناسه‌های درخواست، مسیر نقاط پایانی و قطعه‌کدها هرگز پیش از ارسال تبدیل
+  نمی‌شوند؛ هنگام نمایش به‌عنوان شناسهٔ فنی، نمایش اصلی خود را داخل جداسازی LTR
+  حفظ می‌کنند.
 
-## Responsive RTL Behavior
+## رفتار واکنش‌گرای RTL
 
-- Desktop (`lg` and above): two-column grid `260px | 1fr` in RTL order, meaning
-  the sidebar is on the right and main content on the left.
-- Tablet/mobile: the sidebar collapses into the header menu button; the drawer
-  slides from the inline start (right) side, closes on Escape/backdrop/navigation,
-  and locks body scroll while open. Header user details collapse while the theme
-  selector, avatar, and logout action remain available.
-- Cards, form grids, threshold controls, and document preview grids reflow from
-  multi-column to single-column without changing direction or alignment rules.
+- دسکتاپ (`lg` و بالاتر): شبکهٔ دو ستونی `260px | 1fr` به ترتیب RTL، یعنی نوار
+  کناری در سمت راست و محتوای اصلی در سمت چپ.
+- تبلت/موبایل: نوار کناری به دکمهٔ منوی هدر تبدیل می‌شود؛ کشو از سمت شروع inline
+  (راست) باز می‌شود، با Escape/کلیک پس‌زمینه/ناوبری بسته می‌شود و هنگام باز بودن،
+  پیمایش بدنه را قفل می‌کند. جزئیات کاربر در هدر جمع می‌شود، اما انتخابگر پوسته،
+  آواتار و کنش خروج در دسترس می‌مانند.
+- کارت‌ها، شبکه‌های فرم، کنترل‌های آستانه و شبکه‌های پیش‌نمایش مدارک بدون تغییر
+  جهت یا قواعد تراز، از چند ستون به یک ستون تغییر می‌کنند.
 
-## Spacing, Shape, and Elevation
+## فاصله‌گذاری، شکل و ارتفاع
 
-- Layout spacing uses Tailwind's 4px-based scale (`gap-2`–`gap-6`, `p-4`–`p-8`).
-- Cards and dialogs: `rounded-2xl`, `border border-border`, `bg-surface`, and
-  `shadow-card` (dialogs/toasts use `shadow-popover`).
-- Nested panels and inputs: `rounded-xl` / `rounded-lg`.
-- Buttons, inputs, selects: `rounded-lg`; badges and toasts pills use
-  `rounded-full` / `rounded-xl` as appropriate.
-- Form controls share a consistent height/padding (`px-3 py-2 text-sm`; buttons
-  have `sm`, `md`, and `lg` sizes).
-- Focus styling uses a consistent semantic ring: `focus-visible:outline-2
-  focus-visible:outline-offset-2 focus-visible:outline-ring` or
-  `focus:ring-2 focus:ring-ring/30` for inputs.
-- Interactive transitions are limited to color/opacity/transform micro-effects;
-  no decorative animations or glassmorphism.
+- فاصله‌گذاری چیدمان از مقیاس ۴ پیکسلی Tailwind (`gap-2`–`gap-6`،
+  `p-4`–`p-8`) استفاده می‌کند.
+- کارت‌ها و دیالوگ‌ها: `rounded-2xl`، `border border-border`، `bg-surface` و
+  `shadow-card` (دیالوگ‌ها/اعلان‌ها از `shadow-popover` استفاده می‌کنند).
+- پنل‌های تودرتو و ورودی‌ها: `rounded-xl` / `rounded-lg`.
+- دکمه‌ها، ورودی‌ها و انتخابگرها: `rounded-lg`؛ نشان‌ها و اعلان‌ها به‌تناسب از
+  `rounded-full` / `rounded-xl` استفاده می‌کنند.
+- کنترل‌های فرم ارتفاع و فاصلهٔ داخلی یکسانی دارند (`px-3 py-2 text-sm`؛ دکمه‌ها
+  اندازه‌های `sm`، `md` و `lg` دارند).
+- استایل فوکوس از حلقهٔ معنایی یکسان استفاده می‌کند:
+  `focus-visible:outline-2 focus-visible:outline-offset-2
+  focus-visible:outline-ring` یا `focus:ring-2 focus:ring-ring/30` برای ورودی‌ها.
+- گذارهای تعاملی محدود به ریزاثرهای رنگ/شفافیت/تبدیل هستند؛ هیچ انیمیشن تزئینی
+  یا glassmorphism وجود ندارد.
 
-## Component Conventions
+## قراردادهای مؤلفه‌ها
 
-Reusable primitives live in `src/components/ui/`:
+عناصر اولیهٔ قابل استفادهٔ مجدد در `src/components/ui/` قرار دارند:
 
-- **Button** — variants `primary`, `secondary`, `danger`, `ghost`; sizes `sm`,
-  `md`, `lg`; `loading` disables the button, sets `aria-busy`, and shows a
-  spinner. Defaults to `type="button"`; callers pass `type="submit"` for forms.
-- **Card** — bordered surface with shadow; padding is applied by each usage
-  (`p-5 sm:p-6` for main panels).
-- **Alert** — variants `info`, `success`, `warning`, `danger`; optional `title`;
-  uses `role="alert"` for danger/warning and `role="status"` otherwise; icon and
-  soft background per variant.
-- **Badge** — variants `neutral`, `primary`, `success`, `danger`, `warning`;
-  compact pill for statuses, versions, counts, and reasons.
-- **TextField** — Persian label, input, optional hint/error/required marker,
-  optional `dir` override for numeric/technical fields, optional suffix slot at
-  logical end (used by the password visibility toggle), `aria-invalid` and
-  `aria-describedby` wiring, `createUniqueId` fallback for the input id.
-- **Modal / ConfirmDialog** — portal-rendered RTL dialog with `role="dialog"`,
-  `aria-modal`, `aria-labelledby`, optional description, Escape/overlay close
-  (suppressed while `busy`), focus moved into the panel, Tab cycling, focus
-  restoration, body scroll lock, and Persian confirm/cancel actions (defaults
-  «تأیید» / «انصراف»).
-- **Spinner / FullPageLoader** — accessible loading indicators; full-page
-  loader used for session checks, redirects, and lazy-route fallbacks.
-- **FileDropzone** — native file input (visually hidden but focusable) with
-  label click/drag-drop support, JPEG/PNG accept filter, single/multiple modes.
-- **SelectedImages** — preview list. Single-file mode (`columns={1}`) shows a
-  large contained preview; multi-file mode shows thumbnails with Persian name,
-  Persian file size, and Persian-labeled remove buttons.
-- **ToastProvider** — portal-rendered Persian notifications at the logical end
-  of the bottom edge (`items-end`); success and info auto-dismiss after 5s,
-  errors after 8s; each toast has a Persian dismiss button («بستن اعلان») and
-  appropriate live-region role.
-- **Icons** — inline SVG stroke icons (`src/components/ui/icons.tsx`) using
-  `currentColor`; no icon dependency. Directional icons intended for RTL are
-  mirrored via `.icon-flip-rtl`.
-- **PageHeader** — Persian title, optional description, and action slot.
-- **BrandMark** — Dobby monogram (دابی) used on login, sidebar, 404, and config
-  error screens.
+- **Button** — انواع `primary`، `secondary`، `danger`، `ghost`؛ اندازه‌های `sm`،
+  `md`، `lg`؛ پرچم `loading` دکمه را غیرفعال می‌کند، `aria-busy` را تنظیم می‌کند و
+  یک spinner نشان می‌دهد. پیش‌فرض `type="button"` است؛ فراخوان‌ها برای فرم‌ها
+  `type="submit"` می‌دهند.
+- **Card** — سطح حاشیه‌دار با سایه؛ فاصلهٔ داخلی توسط هر کاربرد اعمال می‌شود
+  (`p-5 sm:p-6` برای پنل‌های اصلی).
+- **Alert** — انواع `info`، `success`، `warning`، `danger`؛ `title` اختیاری؛ برای
+  خطر/هشدار از `role="alert"` و در غیر این صورت از `role="status"` استفاده می‌کند؛
+  آیکون و پس‌زمینهٔ ملایم متناسب با نوع نمایش می‌دهد.
+- **Badge** — انواع `neutral`، `primary`، `success`، `danger`، `warning`؛ قرص
+  فشرده برای وضعیت‌ها، نسخه‌ها، شمارش‌ها و دلایل.
+- **TextField** — برچسب فارسی، ورودی، راهنما/خطا/نشان‌گر الزامی اختیاری، بازنویسی
+  اختیاری `dir` برای فیلدهای عددی/فنی، جایگاه اختیاری پسوند در انتهای منطقی (برای
+  دکمهٔ نمایش رمز عبور)، اتصال `aria-invalid` و `aria-describedby` و
+  `createUniqueId` به‌عنوان جایگزین شناسهٔ ورودی.
+- **Modal / ConfirmDialog** — دیالوگ RTL رندرشده در portal با `role="dialog"`،
+  `aria-modal`، `aria-labelledby`، توضیح اختیاری، بستن با Escape/کلیک بیرون
+  (غیرفعال هنگام `busy`)، انتقال فوکوس به پنل، چرخش Tab، بازگرداندن فوکوس، قفل
+  پیمایش بدنه و کنش‌های تأیید/انصراف فارسی (پیش‌فرض «تأیید» / «انصراف»).
+- **Spinner / FullPageLoader** — نشانگرهای بارگذاری دسترس‌پذیر؛ بارگذار تمام‌صفحه
+  برای بررسی نشست، هدایت‌ها و بارگذاری مسیرهای lazy.
+- **FileDropzone** — ورودی فایل بومی (از نظر بصری پنهان اما قابل فوکوس) با پشتیبانی
+  از کلیک روی برچسب و کشیدن‌ورها کردن، فیلتر پذیرش JPEG/PNG و حالت‌های تک/چندفایلی.
+- **SelectedImages** — فهرست پیش‌نمایش. حالت تک‌فایلی (`columns={1}`) پیش‌نمایش
+  بزرگ و متناسب نشان می‌دهد؛ حالت چندفایلی تصاویر بندانگشتی همراه با نام فارسی،
+  حجم فارسی و دکمه‌های حذف با برچسب فارسی نمایش می‌دهد.
+- **ToastProvider** — اعلان‌های فارسی رندرشده در portal در انتهای منطقی لبهٔ پایین
+  (`items-end`)؛ موفقیت و اطلاعات پس از ۵ ثانیه و خطاها پس از ۸ ثانیه خودکار بسته
+  می‌شوند؛ هر اعلان دکمهٔ بستن فارسی («بستن اعلان») و نقش live-region مناسب دارد.
+- **Icons** — آیکون‌های SVG درون‌خطی با خط دور (`src/components/ui/icons.tsx`) که از
+  `currentColor` استفاده می‌کنند؛ بدون وابستگی آیکون. آیکون‌های جهت‌دار مناسب RTL
+  با `.icon-flip-rtl` آینه می‌شوند.
+- **PageHeader** — عنوان فارسی، توضیح اختیاری و جایگاه کنش‌ها.
+- **BrandMark** — نشان دابی که در صفحهٔ ورود، نوار کناری، ۴۰۴ و صفحهٔ خطای پیکربندی
+  استفاده می‌شود.
 
-Conventions:
+قراردادها:
 
-- Props are read via `props.x`; components do not destructure reactive props.
-- Conditional classes use array/object forms (`class={['base', { active: x() }]}`)
-  rather than string concatenation.
-- Components use semantic HTML (`header`, `nav`, `main`, `section`, `article`,
-  `form`, `label`, `button`, `dl/dt/dd`, lists) and explicit Persian labels/ARIA
-  where needed.
-- Modals render through `Portal` from `@solidjs/web`.
-- No React-style patterns (`className`, hooks, `classList`, JSX `use:`).
-- All user-facing strings, placeholders, validation and error messages, toast
-  texts, ARIA labels, and empty/loading states are Persian. Technical identifiers
-  in code stay English.
+- پراپ‌ها از طریق `props.x` خوانده می‌شوند؛ مؤلفه‌ها پراپ‌های واکنشی را تجزیه
+  (destructure) نمی‌کنند.
+- کلاس‌های شرطی از شکل آرایه/شیء (`class={['base', { active: x() }]}`) به‌جای
+  الحاق رشته استفاده می‌کنند.
+- مؤلفه‌ها از HTML معنایی (`header`، `nav`، `main`، `section`، `article`، `form`،
+  `label`، `button`، `dl/dt/dd` و فهرست‌ها) و برچسب‌های فارسی/ARIA صریح در صورت
+  نیاز استفاده می‌کنند.
+- دیالوگ‌ها از طریق `Portal` از `@solidjs/web` رندر می‌شوند.
+- هیچ الگوی سبک React (`className`، hooks، `classList`، دستور `use:` در JSX) وجود
+  ندارد.
+- همهٔ رشته‌های قابل مشاهده برای کاربر، راهنماها، پیام‌های اعتبارسنجی و خطا، متن
+  اعلان‌ها، برچسب‌های ARIA و حالت‌های خالی/بارگذاری فارسی هستند. شناسه‌های فنی در
+  کد انگلیسی می‌مانند.
 
-## Interaction Patterns
+## الگوهای تعامل
 
-- **Loading**: route-level lazy loading uses a `<Loading>` boundary; session
-  restoration and redirects use `FullPageLoader` with Persian messages; data
-  loads show inline spinner states (e.g. «در حال بارگذاری تنظیمات پرتره…»);
-  action buttons show `loading` spinners and disable to prevent duplicate
-  requests.
-- **Errors**: API errors are mapped by `getErrorMessage` to Persian messages
-  and shown inline in `<Alert variant="danger">` near the relevant form/action,
-  with Persian toast notifications for save/reset/logout outcomes. Validation
-  errors appear under fields (`aria-describedby`, `aria-invalid`) and as
-  form-level alerts for cross-field rules.
-- **Unsaved changes**: the settings page tracks dirtiness against the loaded
-  baseline. Internal navigation is intercepted with a Persian confirmation
-  dialog («خروج با تغییرات ذخیره‌نشده؟» with «ماندن در صفحه» / «خروج از صفحه»);
-  browser unload triggers `beforeunload`.
-- **Destructive/remote actions**: global reset opens a Persian confirmation
-  dialog explaining that backend defaults will be restored and applied
-  immediately, and requires explicit confirmation; it is disabled during
-  busy/conflict states.
-- **Version conflicts**: a warning alert replaces silent saving; saving/resetting
-  is disabled until the admin clicks **بارگذاری آخرین تنظیمات** (Reload latest
-  settings), which replaces the local draft with the latest server state.
-- **Theme switching**: immediate across the app; persists to `localStorage`;
-  header selector remains available on every authenticated page (and login page
-  inherits the persisted theme).
-- **Responsive navigation**: desktop shows a sticky 260px sidebar at the inline
-  start (right in RTL); below the `lg` breakpoint a header menu button opens a
-  start-anchored drawer with backdrop, Escape-to-close, scroll lock, and
-  auto-close on navigation. Header user text collapses on narrow screens while
-  the Persian theme selector, avatar, and «خروج از حساب» action remain usable.
+- **بارگذاری**: بارگذاری تنبل مسیرها از مرز `<Loading>` استفاده می‌کند؛ بازیابی
+  نشست و هدایت‌ها از `FullPageLoader` با پیام‌های فارسی استفاده می‌کنند؛ بارگذاری
+  داده‌ها حالت spinner درون‌خطی نمایش می‌دهد (مثلاً «در حال بارگذاری تنظیمات
+  پرتره…»)؛ دکمه‌های کنش با spinner حالت `loading` را نشان می‌دهند و برای جلوگیری
+  از درخواست تکراری غیرفعال می‌شوند.
+- **خطاها**: خطاهای API توسط `getErrorMessage` به پیام‌های فارسی نگاشت می‌شوند و
+  به‌صورت درون‌خطی در `<Alert variant="danger">` نزدیک فرم/کنش مربوطه همراه با
+  اعلان‌های Toast فارسی برای نتایج ذخیره/بازنشانی/خروج نمایش داده می‌شوند. خطاهای
+  اعتبارسنجی زیر فیلدها (`aria-describedby`، `aria-invalid`) و به‌صورت هشدار سطح
+  فرم برای قواعد میان‌فیلدی ظاهر می‌شوند.
+- **تغییرات ذخیره‌نشده**: صفحهٔ تنظیمات تغییرات را نسبت به پایهٔ بارگذاری‌شده پیگیری
+  می‌کند. ناوبری داخلی با دیالوگ تأیید فارسی («خروج با تغییرات ذخیره‌نشده؟» با
+  «ماندن در صفحه» / «خروج از صفحه») متوقف می‌شود؛ بارگذاری مجدد مرورگر رویداد
+  `beforeunload` را فعال می‌کند.
+- **کنش‌های مخرب/دور**: بازنشانی سراسری یک دیالوگ تأیید فارسی باز می‌کند که توضیح
+  می‌دهد پیش‌فرض‌های سرور بازگردانده و بلافاصله اعمال می‌شوند و تأیید صریح می‌خواهد؛
+  هنگام مشغول‌بودن یا تداخل غیرفعال است.
+- **تداخل نسخه**: یک هشدار جای ذخیرهٔ بی‌صدا را می‌گیرد؛ ذخیره/بازنشانی تا زمانی که
+  مدیر **بارگذاری آخرین تنظیمات** را نزند غیرفعال است؛ این کنش پیش‌نویس محلی را با
+  آخرین وضعیت سرور جایگزین می‌کند.
+- **تغییر پوسته**: فوری در کل برنامه اعمال می‌شود و در `localStorage` ذخیره
+  می‌گردد؛ انتخابگر هدر در همهٔ صفحات احراز هویت‌شده در دسترس است (و صفحهٔ ورود
+  پوستهٔ ذخیره‌شده را به ارث می‌برد).
+- **ناوبری واکنش‌گرا**: در دسکتاپ نوار کناری چسبان ۲۶۰ پیکسلی در شروع inline (راست
+  در RTL) نمایش داده می‌شود؛ زیر نقطهٔ شکست `lg` دکمهٔ منوی هدر یک کشوی لنگرشده به
+  start با پس‌زمینهٔ تیره، بستن با Escape، قفل پیمایش و بستن خودکار هنگام ناوبری
+  باز می‌کند. متن کاربر در هدر روی صفحه‌های باریک جمع می‌شود، اما انتخابگر پوستهٔ
+  فارسی، آواتار و کنش «خروج از حساب» در دسترس می‌مانند.
+
+</div>

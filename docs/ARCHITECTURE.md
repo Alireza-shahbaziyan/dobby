@@ -1,44 +1,47 @@
-# Architecture
+<div dir="rtl" align="right">
 
-## Overview
+# معماری
 
-Dobby (دابی) is a client-side SolidJS 2.0 single-page application for
-administering the VeriDoc (وری‌داک) API. It uses the Solid 2.0 runtime
-(`solid-js`, `@solidjs/web`), the Solid 2.0 router, and a turnkey Vite build that
-prerenders the HTML shell into a static `dist/client` bundle. The UI is
-Persian-only and RTL. All application data is fetched from the VeriDoc API at
-runtime; there is no server-side rendering of API data and no backend for the
-frontend itself.
+## نمای کلی
 
-Key architectural choices:
+دابی یک اپلیکیشن تک‌صفحه‌ای سمت کلاینت با SolidJS 2.0 برای مدیریت سرویس وری‌داک
+است. این برنامه از زمان اجرای Solid 2.0 (`solid-js`، `@solidjs/web`)، روتر Solid
+2.0 و ساخت turnkey ویت استفاده می‌کند که پوستهٔ HTML را پیش‌رندر کرده و بستهٔ
+استاتیک `dist/client` را تولید می‌کند. رابط کاربری فقط فارسی و راست‌به‌چپ است.
+همهٔ داده‌های برنامه در زمان اجرا از سرویس وری‌داک دریافت می‌شوند؛ رندر سمت سرور
+برای داده‌های API و بک‌اندی برای خود فرانت‌اند وجود ندارد.
 
-- **Feature-based structure** with each feature owning its types, Zod schemas,
-  service layer, state factory, and components.
-- **API logic outside UI components**: services call a shared Fetch-based client
-  and validate responses with Zod.
-- **Cookie-based sessions**: authentication state is derived from the backend
-  session via `/v1/auth/me`; no tokens or credentials are persisted client-side.
-- **Scoped reactive state**: feature state is created by store factories with
-  Solid signals and memos. App-wide state is provided through Solid contexts
-  (theme, auth, toasts); there is no third-party state library.
-- **Semantic design tokens** mapped into Tailwind CSS 4 utilities; components do
-  not hardcode palette colors.
+انتخاب‌های کلیدی معماری:
 
-## Directory Structure
+- **ساختار مبتنی بر قابلیت** که در آن هر قابلیت مالک نوع‌ها، اسکیماهای Zod، لایهٔ
+  سرویس، کارخانهٔ وضعیت و مؤلفه‌های خود است.
+- **منطق API بیرون از مؤلفه‌های UI**: سرویس‌ها کلاینت مشترک مبتنی بر Fetch را
+  فراخوانی می‌کنند و پاسخ‌ها را با Zod اعتبارسنجی می‌نمایند.
+- **نشست‌های مبتنی بر کوکی**: وضعیت احراز هویت از نشست سرور از طریق
+  `/v1/auth/me` استخراج می‌شود؛ هیچ توکن یا اطلاعات ورودی در سمت کلاینت ذخیره
+  نمی‌شود.
+- **وضعیت واکنشی محدود به دامنه**: وضعیت هر قابلیت با کارخانه‌های store و
+  سیگنال‌ها و memoهای Solid ساخته می‌شود. وضعیت سراسری برنامه از طریق کانتکست‌های
+  Solid (پوسته، احراز هویت، اعلان‌ها) فراهم می‌شود و کتابخانهٔ وضعیت شخص ثالثی وجود
+  ندارد.
+- **توکن‌های طراحی معنایی** که به ابزارهای Tailwind CSS 4 نگاشت می‌شوند؛ هیچ
+  مؤلفه‌ای رنگ پالت را به‌صورت ثابت در کد ندارد.
+
+## ساختار پوشه‌ها
 
 ```text
 src/
-├── App.tsx                       # Startup config gate + providers + router
-├── App.css                       # Tailwind import, theme tokens, base styles
-├── Document.tsx                  # Static HTML shell + pre-paint theme script
-├── router.ts                     # Explicit route table (lazy pages, protected layout)
-├── router.test.tsx               # Routing/protection/settings integration tests
-├── vite-env.d.ts                 # Vite + VITE_API_BASE_URL typing
+├── App.tsx                       # دروازهٔ پیکربندی راه‌اندازی + Providerها + روتر
+├── App.css                       # ورود Tailwind، توکن‌های پوسته، استایل‌های پایه
+├── Document.tsx                  # پوستهٔ HTML استاتیک + اسکریپت پوسته پیش از رندر
+├── router.ts                     # جدول صریح مسیرها (صفحات lazy، چیدمان محافظت‌شده)
+├── router.test.tsx               # تست‌های یکپارچهٔ مسیریابی/محافظت/تنظیمات
+├── vite-env.d.ts                 # تایپ‌های Vite + VITE_API_BASE_URL
 ├── components/
 │   ├── layout/
-│   │   ├── AppShell.tsx          # Sidebar, header, mobile drawer, logout, user info
-│   │   ├── ProtectedLayout.tsx   # RequireAuth + AppShell route layout
-│   │   └── ThemeSelector.tsx     # Header theme picker
+│   │   ├── AppShell.tsx          # نوار کناری، هدر، کشوی موبایل، خروج، اطلاعات کاربر
+│   │   ├── ProtectedLayout.tsx   # چیدمان مسیر RequireAuth + AppShell
+│   │   └── ThemeSelector.tsx     # انتخابگر پوسته در هدر
 │   └── ui/
 │       ├── Alert.tsx
 │       ├── Badge.tsx
@@ -60,20 +63,20 @@ src/
 │   │   ├── components/
 │   │   │   ├── LoginForm.tsx
 │   │   │   └── RequireAuth.tsx
-│   │   ├── auth.context.tsx      # AuthContext + AuthProvider (session restore, 401 hook)
-│   │   ├── auth.service.ts       # login / me / logout requests
-│   │   ├── auth.store.ts         # Auth state machine factory
-│   │   ├── auth.types.ts         # Zod schemas, admin/login types, validation
+│   │   ├── auth.context.tsx      # AuthContext + AuthProvider (بازیابی نشست، قلاب 401)
+│   │   ├── auth.service.ts       # درخواست‌های login / me / logout
+│   │   ├── auth.store.ts         # کارخانهٔ ماشین وضعیت احراز هویت
+│   │   ├── auth.types.ts         # اسکیماهای Zod، نوع‌های مدیر/ورود، اعتبارسنجی
 │   │   ├── auth.store.test.ts
 │   │   └── auth.types.test.ts
 │   ├── portrait/
 │   │   ├── components/
 │   │   │   ├── PortraitResult.tsx
 │   │   │   └── ThresholdField.tsx
-│   │   ├── portrait.schema.ts    # Threshold/response schemas, field metadata, payload helpers
-│   │   ├── portrait.service.ts   # settings, reset, preview, portrait check requests
-│   │   ├── portrait.store.ts     # Settings editor state, save/conflict/reset flows
-│   │   ├── portrait.types.ts     # Types, reason metadata
+│   │   ├── portrait.schema.ts    # اسکیماهای آستانه/پاسخ، فراداده فیلدها، کمک‌تابع‌های payload
+│   │   ├── portrait.service.ts   # درخواست‌های تنظیمات، بازنشانی، پیش‌نمایش، بررسی پرتره
+│   │   ├── portrait.store.ts     # وضعیت ویرایشگر تنظیمات، جریان‌های ذخیره/تداخل/بازنشانی
+│   │   ├── portrait.types.ts     # نوع‌ها و فراداده دلایل
 │   │   ├── portrait.schema.test.ts
 │   │   ├── portrait.store.test.ts
 │   │   └── portrait.service.test.ts
@@ -81,244 +84,250 @@ src/
 │       ├── components/
 │       │   └── VerificationResultCard.tsx
 │       ├── verification.service.ts
-│       ├── verification.types.ts # Reference schemas/builder, response schemas, metadata
+│       ├── verification.types.ts # اسکیماها/سازندهٔ مرجع، اسکیماهای پاسخ، فراداده
 │       ├── verification.types.test.ts
 │       └── verification.service.test.ts
 ├── lib/
 │   ├── api/
-│   │   ├── api-error.ts          # ApiError, FastAPI error parsing, message helpers
-│   │   ├── client.ts             # Fetch client factory + shared apiClient
+│   │   ├── api-error.ts          # ApiError، تجزیه خطای FastAPI، کمک‌تابع‌های پیام
+│   │   ├── client.ts             # کارخانهٔ کلاینت Fetch + apiClient مشترک
 │   │   ├── client.test.ts
-│   │   └── endpoints.ts          # Endpoint path constants
+│   │   └── endpoints.ts          # ثابت‌های مسیر نقاط پایانی
 │   ├── theme/
-│   │   ├── theme.ts              # Theme store, storage key, DOM application
+│   │   ├── theme.ts              # store پوسته، کلید ذخیره‌سازی، اعمال روی DOM
 │   │   ├── ThemeProvider.tsx
 │   │   └── theme.test.ts
 │   ├── toast/
-│   │   └── toast.ts              # Toast queue factory
+│   │   └── toast.ts              # کارخانهٔ صف اعلان‌ها
 │   ├── utils/
-│   │   ├── files.ts              # Image validation + selection/object URL management
+│   │   ├── files.ts              # اعتبارسنجی تصویر + مدیریت انتخاب/URL شیء
 │   │   ├── files.test.ts
-│   │   ├── format.ts             # Persian number/percent/date formatting, digit parsing, labels
+│   │   ├── format.ts             # قالب‌بندی فارسی عدد/درصد/تاریخ، تجزیه ارقام، برچسب‌ها
 │   │   └── format.test.ts
-│   ├── config.ts                 # VITE_API_BASE_URL parsing/validation (Persian errors)
+│   ├── config.ts                 # تجزیه/اعتبارسنجی VITE_API_BASE_URL (خطاهای فارسی)
 │   ├── config.test.ts
-│   └── routes.ts                 # Route constants + redirect sanitization
+│   └── routes.ts                 # ثابت‌های مسیر + پاک‌سازی هدایت
 ├── routes/
-│   ├── Login.tsx                 # Sign-in page
-│   ├── Overview.tsx              # Overview cards + session/API summary
-│   ├── PortraitSettings.tsx      # Settings editor, reset confirmation, leave guard
-│   ├── PortraitPreview.tsx       # Preview upload + temporary overrides
-│   ├── PortraitVerification.tsx  # Portrait check page
-│   ├── DocumentVerification.tsx  # Document verification form/results
-│   └── NotFound.tsx              # Catch-all 404
+│   ├── Login.tsx                 # صفحهٔ ورود
+│   ├── Overview.tsx              # کارت‌های نمای کلی + خلاصه نشست/API
+│   ├── PortraitSettings.tsx      # ویرایشگر تنظیمات، تأیید بازنشانی، محافظ خروج
+│   ├── PortraitPreview.tsx       # بارگذاری پیش‌نمایش + بازنویسی‌های موقت
+│   ├── PortraitVerification.tsx  # صفحهٔ بررسی پرتره
+│   ├── DocumentVerification.tsx  # فرم/نتایج اعتبارسنجی مدارک
+│   └── NotFound.tsx              # صفحهٔ ۴۰۴
 ├── styles/
-│   └── Pofak/                    # Local Persian font files (8 static TTF weights)
-└── types/                        # (reserved; shared feature types live in features)
+│   └── Pofak/                    # فایل‌های محلی قلم فارسی (۸ وزن TTF استاتیک)
+└── types/                        # (رزرو؛ نوع‌های مشترک کنار قابلیت‌ها هستند)
 ```
 
-Global styles and `@font-face` declarations live in `src/App.css`; the Pofak font
-files live in `src/styles/Pofak/` and are bundled by Vite. Domain types live
-beside their features; `types/` is an empty placeholder.
+استایل‌های سراسری و اعلان‌های `@font-face` در `src/App.css` قرار دارند؛ فایل‌های
+قلم Pofak در `src/styles/Pofak/` هستند و توسط Vite بسته‌بندی می‌شوند. نوع‌های دامنه
+کنار قابلیت‌های خود قرار دارند و پوشهٔ `types/` جای خالی رزروشده است.
 
-## Feature Organization
+## سازمان‌دهی قابلیت‌ها
 
-Each feature keeps its concerns separated:
+هر قابلیت مسئولیت‌های خود را جدا نگه می‌دارد:
 
-- **`*.types.ts` / `*.schema.ts`** — TypeScript types and Zod runtime schemas,
-  validation helpers, and metadata. Zod schemas are also used to validate HTTP
-  responses in services.
-- **`*.service.ts`** — thin API wrappers that construct requests and validate
-  responses. Services accept an `ApiClient` parameter (defaulting to the shared
-  client) so tests can inject a mock fetch without touching the network.
-- **`*.store.ts`** — reactive state factories (`createAuthStore`,
-  `createPortraitSettingsStore`) that hold signals/memos and async actions. These
-  are separate from components and independently testable.
-- **`components/`** — presentation and feature-specific UI. Feature components
-  stay focused; reusable primitives live in `src/components/ui`.
+- **`*.types.ts` / `*.schema.ts`** — نوع‌های TypeScript و اسکیماهای زمان اجرای
+  Zod، کمک‌تابع‌های اعتبارسنجی و فراداده. اسکیماهای Zod در سرویس‌ها برای
+  اعتبارسنجی پاسخ‌های HTTP نیز استفاده می‌شوند.
+- **`*.service.ts`** — پوشش‌های نازک API که درخواست‌ها را می‌سازند و پاسخ‌ها را
+  اعتبارسنجی می‌کنند. سرویس‌ها پارامتر `ApiClient` می‌پذیرند (با پیش‌فرض کلاینت
+  مشترک) تا تست‌ها بتوانند fetch ساختگی تزریق کنند و به شبکه دسترسی نداشته باشند.
+- **`*.store.ts`** — کارخانه‌های وضعیت واکنشی (`createAuthStore`،
+  `createPortraitSettingsStore`) که سیگنال‌ها/memoها و کنش‌های async را نگه
+  می‌دارند. این‌ها از مؤلفه‌ها جدا و به‌طور مستقل قابل تست هستند.
+- **`components/`** — نمایش و رابط کاربری ویژهٔ هر قابلیت. مؤلفه‌های قابلیت متمرکز
+  می‌مانند؛ عناصر اولیهٔ قابل استفادهٔ مجدد در `src/components/ui` قرار دارند.
 
-Auth, theme, and toasts are the only app-wide contexts. Everything else is local
-to the page that uses it.
+احراز هویت، پوسته و اعلان‌ها تنها کانتکست‌های سراسری برنامه هستند. سایر وضعیت‌ها
+محدود به همان صفحه‌ای هستند که از آن استفاده می‌کند.
 
-## State Management Strategy
+## راهبرد مدیریت وضعیت
 
-Dobby uses Solid 2.0 signals, memos, and effects directly:
+دابی مستقیماً از سیگنال‌ها، memoها و افکت‌های Solid 2.0 استفاده می‌کند:
 
-- **Signals** hold local UI state (form fields, selected files, loading/error
-  states, dialogs).
-- **Memos** derive computed state: dirty tracking, validation errors, enabled
-  override count, current route label, and `canSave`.
-- **Async actions** are plain functions on store factories. State writes happen
-  from event handlers, `onSettled`, or async action continuations, never inside
-  component bodies or memo computations.
-- **Sequential signal updates** in stores use the functional updater form
-  (`setDraft(current => ...)`) so multiple edits in the same turn compose
-  correctly with Solid 2.0's post-flush read semantics.
-- **Lifecycle** uses `onSettled` (the Solid 2.0 replacement for `onMount`) for
-  initial loads, global listeners, and cleanup callbacks.
-- **Props are values** passed at the JSX boundary; components read `props.x` in
-  JSX instead of destructuring. Conditional classes use the array/object syntax
-  (`class={[...]}`, `class={{ ... }}`).
+- **سیگنال‌ها** وضعیت محلی رابط کاربری (فیلدهای فرم، فایل‌های انتخاب‌شده،
+  حالت‌های بارگذاری/خطا، دیالوگ‌ها) را نگه می‌دارند.
+- **memoها** وضعیت محاسبه‌شده را استخراج می‌کنند: تشخیص تغییرات ذخیره‌نشده،
+  خطاهای اعتبارسنجی، تعداد بازنویسی‌های فعال، برچسب مسیر فعلی و `canSave`.
+- **کنش‌های async** توابع ساده‌ای روی کارخانه‌های store هستند. نوشتن وضعیت از
+  رویدادگردان‌ها، `onSettled` یا ادامهٔ کنش‌های async انجام می‌شود و هرگز داخل
+  بدنهٔ مؤلفه یا محاسبات memo رخ نمی‌دهد.
+- **به‌روزرسانی‌های پیاپی سیگنال** در storeها از شکل تابعی
+  (`setDraft(current => ...)`) استفاده می‌کنند تا چند ویرایش در یک نوبت با
+  معنای خواندن پس از flush در Solid 2.0 به‌درستی ترکیب شوند.
+- **چرخهٔ حیات** از `onSettled` (جایگزین `onMount` در Solid 2.0) برای بارگذاری
+  اولیه، شنوندگان سراسری و پاک‌سازی استفاده می‌کند.
+- **props مقدار هستند** و در مرز JSX ارسال می‌شوند؛ مؤلفه‌ها در JSX مقدار
+  `props.x` را می‌خوانند و آن را تجزیه (destructure) نمی‌کنند. کلاس‌های شرطی از
+  نحو آرایه/شیء (`class={[...]}`، `class={{ ... }}`) استفاده می‌کنند.
 
-### App-wide contexts
+### کانتکست‌های سراسری برنامه
 
-| Context         | Provider         | State                                                        |
-| --------------- | ---------------- | ------------------------------------------------------------ |
-| `ThemeContext`  | `ThemeProvider`  | Current theme (`light`/`dark`/`chocolate`), persisted to `localStorage` (`dobby.theme`) and applied as `data-theme` on `<html>`. |
-| `ToastContext`  | `ToastProvider`  | Toast queue with auto-dismiss timers, rendered in a portal.   |
-| `AuthContext`   | `AuthProvider`   | Auth state (`loading` / `authenticated` / `unauthenticated`), session restore, login/logout, 401 handling. |
+| کانتکست | Provider | وضعیت |
+| --- | --- | --- |
+| `ThemeContext` | `ThemeProvider` | پوستهٔ فعلی (`light`/`dark`/`chocolate`) که در `localStorage` با کلید `dobby.theme` ذخیره و به‌صورت `data-theme` روی `<html>` اعمال می‌شود. |
+| `ToastContext` | `ToastProvider` | صف اعلان‌ها با تایمرهای بستن خودکار که در یک portal رندر می‌شود. |
+| `AuthContext` | `AuthProvider` | وضعیت احراز هویت (`loading` / `authenticated` / `unauthenticated`)، بازیابی نشست، ورود/خروج و مدیریت 401. |
 
-Portrait Settings uses a page-scoped store created with
-`createPortraitSettingsStore()`; it owns the baseline server response, editable
-draft, validation, conflict state, and busy flags. The store is disposed with
-the page.
+صفحهٔ «تنظیمات پرتره» از یک store محدود به صفحه استفاده می‌کند که با
+`createPortraitSettingsStore()` ساخته می‌شود؛ این store پاسخ پایهٔ سرور، پیش‌نویس
+قابل ویرایش، اعتبارسنجی، وضعیت تداخل و پرچم‌های مشغول‌بودن را در اختیار دارد و با
+تخریب صفحه از بین می‌رود.
 
-## API Client Architecture
+## معماری کلاینت API
 
-`src/lib/api/client.ts` implements a small Fetch-based client:
+فایل `src/lib/api/client.ts` یک کلاینت کوچک مبتنی بر Fetch پیاده‌سازی می‌کند:
 
-- `createApiClient(options)` accepts optional `baseUrl`, `fetchImpl` (for tests),
-  and an `unauthorizedHandler`. `apiClient` is the shared instance used by
-  services; it resolves its base URL from `getConfig()` at request time.
-- Every request sends `credentials: 'include'` so the browser includes the
-  HttpOnly VeriDoc session cookie, including cross-origin requests.
-- JSON bodies are serialized and get `Content-Type: application/json`. `FormData`
-  bodies are sent untouched so the browser generates the multipart boundary;
-  the client never sets `Content-Type` for multipart requests.
-- Response schemas (`schema: ZodType`) validate JSON payloads at runtime. Schema
-  failures throw an `ApiError` with `kind: 'invalid-response'`.
-- Non-2xx responses are decoded by `apiErrorFromResponse` using FastAPI's
-  `{ "detail": string | ValidationIssue[] }` format. `ApiError` carries `status`,
-  `kind`, `detail`, and normalized `issues`; `getErrorMessage` produces
-  user-facing messages.
-- Any 401 response except auth endpoints (`notifyUnauthorized: false`) invokes
-  the registered unauthorized handler, which clears the auth state and redirects
-  to sign-in.
-- `API_ENDPOINTS` in `src/lib/api/endpoints.ts` centralizes all backend paths.
+- `createApiClient(options)` پارامترهای اختیاری `baseUrl`، `fetchImpl` (برای
+  تست‌ها) و `unauthorizedHandler` را می‌پذیرد. `apiClient` نمونهٔ مشترک مورد
+  استفادهٔ سرویس‌هاست و نشانی پایه را در زمان درخواست از `getConfig()` می‌گیرد.
+- همهٔ درخواست‌ها با `credentials: 'include'` ارسال می‌شوند تا مرورگر کوکی نشست
+  `HttpOnly` وری‌داک را حتی در درخواست‌های cross-origin همراه کند.
+- بدنه‌های JSON سریال می‌شوند و `Content-Type: application/json` می‌گیرند. بدنه‌های
+  `FormData` بدون دست‌کاری ارسال می‌شوند تا مرورگر مرز multipart را بسازد؛ کلاینت
+  هرگز برای درخواست‌های multipart هدر `Content-Type` را تنظیم نمی‌کند.
+- اسکیماهای پاسخ (`schema: ZodType`) بارهای JSON را در زمان اجرا اعتبارسنجی
+  می‌کنند. خطای اسکیما یک `ApiError` با `kind: 'invalid-response'` پرتاب می‌کند.
+- پاسخ‌های غیر 2xx توسط `apiErrorFromResponse` بر اساس قالب FastAPI یعنی
+  `{ "detail": string | ValidationIssue[] }` رمزگشایی می‌شوند. `ApiError` شامل
+  `status`، `kind`، `detail` و `issues` نرمال‌شده است و `getErrorMessage` پیام‌های
+  فارسی قابل نمایش به کاربر تولید می‌کند.
+- هر پاسخ 401 به‌جز نقاط پایانی احراز هویت (`notifyUnauthorized: false`) باعث
+  فراخوانی هندلر احراز هویت‌نشده می‌شود که وضعیت احراز هویت را پاک کرده و به صفحهٔ
+  ورود هدایت می‌کند.
+- ثابت `API_ENDPOINTS` در `src/lib/api/endpoints.ts` همهٔ مسیرهای سرور را متمرکز
+  می‌کند.
 
-## Authentication Flow
+## جریان احراز هویت
 
-1. **Startup restore**: `AuthProvider` registers the client's unauthorized
-   handler and calls `store.restore()` once. `restore()` calls `GET /v1/auth/me`
-   with credentials and deduplicates concurrent calls with a shared promise, so
-   `/me` is not called unnecessarily.
-2. **Loading state**: while restoring, protected routes and the login page show a
-   full-page checking loader.
-3. **Unauthenticated**: a 401 from `/me` yields
-   `{ status: 'unauthenticated', reason: 'initial' }`. Other failures (network,
-   5xx, config) also yield unauthenticated with a notice shown on the login page.
-4. **Sign in**: `LoginForm` validates input locally (required fields, username
-   trimmed, max lengths 100/256). `authService.login()` posts JSON credentials to
-   `POST /v1/auth/login`; the backend sets the HttpOnly `veridoc_session` cookie
-   and returns the admin. The store enters `authenticated` with the admin info.
-5. **Protected navigation**: `RequireAuth` observes auth state. While loading it
-   shows a loader; when unauthenticated it navigates to
-   `/login?redirect=<encoded current path>` (replace) and shows a redirecting
-   state; when authenticated it renders the protected layout.
-6. **Login redirect**: if already authenticated, `/login` redirects immediately
-   to the sanitized `redirect` target (only safe same-app paths are accepted) or
-   `/`.
-7. **Expired session / 401**: any feature API call returning 401 triggers the
-   client's unauthorized handler. The auth store transitions an authenticated
-   session to `{ status: 'unauthenticated', reason: 'expired' }` with a notice;
-   `RequireAuth` redirects to login.
-8. **Sign out**: the header calls `auth.logout()` → `POST /v1/auth/logout`
-   (`204`, idempotent, clears the cookie), then transitions to unauthenticated
-   and navigates to `/login`. If logout fails, the session remains active and an
-   error toast is shown.
+1. **بازیابی در راه‌اندازی**: `AuthProvider` هندلر unauthorized کلاینت را ثبت
+   می‌کند و یک بار `store.restore()` را صدا می‌زند. `restore()` با ارسال اعتبارنامه
+   `GET /v1/auth/me` را صدا می‌زند و فراخوانی‌های هم‌زمان را با یک promise مشترک
+   یکپارچه می‌کند تا `/me` بی‌دلیل تکرار نشود.
+2. **وضعیت بارگذاری**: در حین بازیابی، مسیرهای محافظت‌شده و صفحهٔ ورود یک بارگذار
+   تمام‌صفحه برای بررسی نشست نمایش می‌دهند.
+3. **احراز هویت‌نشده**: پاسخ 401 از `/me` وضعیت
+   `{ status: 'unauthenticated', reason: 'initial' }` را ایجاد می‌کند. سایر خطاها
+   (شبکه، 5xx، پیکربندی) نیز وضعیت احراز هویت‌نشده با یک پیام اطلاع‌رسانی در صفحهٔ
+   ورود ایجاد می‌کنند.
+4. **ورود**: `LoginForm` ورودی را به‌صورت محلی اعتبارسنجی می‌کند (فیلدهای الزامی،
+   حذف فاصله‌های اضافی نام کاربری، حداکثر طول ۱۰۰/۲۵۶). `authService.login()`
+   اطلاعات ورود را به‌صورت JSON به `POST /v1/auth/login` می‌فرستد؛ سرور کوکی
+   `HttpOnly` با نام `veridoc_session` را تنظیم کرده و مدیر را برمی‌گرداند. store
+   با اطلاعات مدیر وارد وضعیت `authenticated` می‌شود.
+5. **ناوبری محافظت‌شده**: `RequireAuth` وضعیت احراز هویت را پایش می‌کند. در حین
+   بارگذاری بارگذار نمایش می‌دهد؛ اگر کاربر احراز هویت نشده باشد با `replace` به
+   `/login?redirect=<encoded current path>` هدایت می‌کند و حالت «در حال انتقال»
+   را نشان می‌دهد؛ اگر احراز هویت شده باشد چیدمان محافظت‌شده را رندر می‌کند.
+6. **هدایت پس از ورود**: اگر کاربر از قبل احراز هویت شده باشد، `/login` بلافاصله به
+   مقصد پاک‌سازی‌شدهٔ `redirect` (فقط مسیرهای امن داخلی برنامه پذیرفته می‌شوند) یا
+   `/` هدایت می‌کند.
+7. **نشست منقضی‌شده / 401**: هر فراخوانی API قابلیت‌ها که 401 برگرداند هندلر
+   unauthorized کلاینت را فعال می‌کند. store احراز هویت نشست را به
+   `{ status: 'unauthenticated', reason: 'expired' }` همراه با پیام اطلاع‌رسانی
+   منتقل می‌کند و `RequireAuth` به صفحهٔ ورود هدایت می‌نماید.
+8. **خروج**: هدر `auth.logout()` را فراخوانی می‌کند ← `POST /v1/auth/logout`
+   (کد `204`، خودتکرارپذیر، پاک‌کنندهٔ کوکی)، سپس وضعیت را به احراز هویت‌نشده
+   منتقل کرده و به `/login` می‌رود. اگر خروج ناموفق باشد، نشست فعال می‌ماند و یک
+   اعلان خطای فارسی نمایش داده می‌شود.
 
-Security properties:
+ویژگی‌های امنیتی:
 
-- Credentials and session tokens are never stored in `localStorage` or
-  `sessionStorage`.
-- The HttpOnly cookie is never read from JavaScript; the browser manages it.
-- No client-side JWT parsing or storage exists.
-- `VITE_` environment variables are public and contain only the API base URL.
+- اطلاعات ورود و توکن‌های نشست هرگز در `localStorage` یا `sessionStorage` ذخیره
+  نمی‌شوند.
+- کوکی `HttpOnly` هرگز از جاوااسکریپت خوانده نمی‌شود و مدیریت آن با مرورگر است.
+- هیچ تجزیه یا ذخیره‌سازی JWT در سمت کلاینت وجود ندارد.
+- متغیرهای محیطی `VITE_` عمومی هستند و فقط شامل نشانی پایهٔ API می‌باشند.
 
-## Routing and Route Protection
+## مسیریابی و محافظت از مسیرها
 
-Routes are defined explicitly in `src/router.ts` with `createRouter` and
-`intentPreload()`. Pages are code-split with `lazy(() => import('./routes/...'))`
-and rendered under a `<Loading>` boundary in `App.tsx`.
+مسیرها به‌صورت صریح در `src/router.ts` با `createRouter` و `intentPreload()` تعریف
+شده‌اند. صفحات با `lazy(() => import('./routes/...'))` تقسیم کد می‌شوند و زیر مرز
+`<Loading>` در `App.tsx` رندر می‌گردند.
 
-| Path                      | Component                  | Protection               |
-| ------------------------- | -------------------------- | ------------------------ |
-| `/login`                  | `routes/Login.tsx`         | Public; redirects authenticated admins away |
-| `/`                       | `routes/Overview.tsx`      | Protected layout         |
-| `/portrait/settings`      | `routes/PortraitSettings.tsx` | Protected layout      |
-| `/portrait/preview`       | `routes/PortraitPreview.tsx` | Protected layout       |
-| `/portrait/verification`  | `routes/PortraitVerification.tsx` | Protected layout  |
-| `/documents/verification` | `routes/DocumentVerification.tsx` | Protected layout  |
-| `/*`                      | `routes/NotFound.tsx`      | Public 404 page          |
+| مسیر | مؤلفه | محافظت |
+| --- | --- | --- |
+| `/login` | `routes/Login.tsx` | عمومی؛ مدیران احراز هویت‌شده را هدایت می‌کند |
+| `/` | `routes/Overview.tsx` | چیدمان محافظت‌شده |
+| `/portrait/settings` | `routes/PortraitSettings.tsx` | چیدمان محافظت‌شده |
+| `/portrait/preview` | `routes/PortraitPreview.tsx` | چیدمان محافظت‌شده |
+| `/portrait/verification` | `routes/PortraitVerification.tsx` | چیدمان محافظت‌شده |
+| `/documents/verification` | `routes/DocumentVerification.tsx` | چیدمان محافظت‌شده |
+| `/*` | `routes/NotFound.tsx` | صفحهٔ ۴۰۴ عمومی |
 
-The protected routes share a pathless layout route whose component is
-`ProtectedLayout`: it wraps `<RequireAuth>` around `<AppShell>`. This keeps the
-sidebar, header, theme selector, user display, and logout mounted across
-authenticated page navigations, while route components render as children.
+مسیرهای محافظت‌شده از یک مسیر چیدمان بدون path با مؤلفهٔ `ProtectedLayout`
+استفاده می‌کنند که `<RequireAuth>` را دور `<AppShell>` می‌پیچد. این کار باعث
+می‌شود نوار کناری، هدر، انتخابگر پوسته، نمایش کاربر و خروج در طول ناوبری صفحات
+احراز هویت‌شده حفظ شوند و مؤلفه‌های مسیر به‌عنوان فرزند رندر گردند.
 
-Within Portrait Settings, `useBeforeLeave` blocks in-app navigation when the
-draft differs from the loaded settings and opens a Persian confirmation dialog
-(«ماندن در صفحه» / «خروج از صفحه»). A `beforeunload` listener covers tab close
-and reload. The global route protection remains independent: a session expiry
-transitions `RequireAuth` to its redirect state, which disposes the settings page
-and its leave listener before navigating to login.
+در صفحهٔ «تنظیمات پرتره»، `useBeforeLeave` هنگام متفاوت‌بودن پیش‌نویس با تنظیمات
+بارگذاری‌شده مانع ناوبری داخلی می‌شود و دیالوگ تأیید فارسی («ماندن در صفحه» /
+«خروج از صفحه») را باز می‌کند. شنوندهٔ `beforeunload` نیز بستن تب و بارگذاری مجدد
+را پوشش می‌دهد. محافظت سراسری مسیرها مستقل باقی می‌ماند: انقضای نشست، `RequireAuth`
+را به وضعیت هدایت منتقل می‌کند که صفحهٔ تنظیمات و شنوندهٔ خروج آن را پیش از رفتن
+به صفحهٔ ورود از بین می‌برد.
 
-## Localization, RTL, and Formatting
+## بومی‌سازی، RTL و قالب‌بندی
 
-- **Language and direction**: `src/Document.tsx` renders
-  `<html lang="fa" dir="rtl" data-theme="light">`; the prerendered `index.html`
-  preserves these attributes. Persian is the only UI language — there is no
-  locale detection or language switcher.
-- **Fonts**: `src/App.css` declares eight `@font-face` rules for the local
-  **Pofak** family from `src/styles/Pofak/` (Tanin/Thin 100, UltraLight 200,
-  Light 300, Regular 400, Medium 500, DemiBold 600, ExtraBold 700, Black 900).
-  `--font-sans-stack` starts with `'Pofak'` so all Tailwind `font-sans` usage and
-  the document body use Pofak. Vite emits the TTF files into `dist/client/assets`
-  with hashed names.
-- **Layout**: components use logical Tailwind utilities (`ms-*`, `me-*`, `ps-*`,
-  `pe-*`, `start-*`, `end-*`, `border-s`/`border-e`, `text-start`/`text-end`)
-  rather than physical left/right classes. The desktop sidebar sits at the inline
-  start (right in RTL); the mobile drawer is `start-0` with `border-e`; the header
-  theme selector places icons at logical start/end; the text-field suffix sits at
-  `end-0`. Directional icons (`IconLogout`, `IconRotateCcw`, `IconRefresh`) use
-  the `icon-flip-rtl` utility to mirror in RTL, and the overview link uses a
-  left-pointing arrow. Non-directional icons are not mirrored.
-- **Mixed-direction text**: technical strings (endpoint paths, API base URL,
-  request IDs, raw reason/document codes, environment variable snippets) are
-  wrapped in `<bdi dir="ltr">` or given `dir="ltr"` so they cannot disrupt
-  Persian sentences. Numeric threshold/override fields use `dir="ltr"` with
-  centered text and accept Persian or Latin digits.
-- **Numbers and dates**: `src/lib/utils/format.ts` centralizes Persian
-  formatting: `Intl.NumberFormat('fa-IR', …)` for numbers and percentages,
-  `Intl.DateTimeFormat('fa-IR', { calendar: 'persian', … })` for dates,
-  Persian file-size units, `toPersianDigits`/`toLatinDigits`, and
-  `parseLocalizedNumber` for localized decimal input. API payloads keep standard
-  JavaScript numbers; reference identifiers entered with Persian digits are
-  normalized to ASCII digits before validation and submission.
-- **Translations**: UI strings live in the components/route files and feature
-  metadata (`thresholdFields`, `referenceFieldDefinitions`, `PORTRAIT_REASON_INFO`,
-  `DECISION_INFO`, `FIELD_STATUS_INFO`, theme labels). Zod schemas produce Persian
-  validation messages. `src/lib/api/api-error.ts` maps FastAPI error shapes
-  (string details and validation issue lists) to Persian messages and field
-  labels, with Persian fallbacks for unknown details; raw API payloads and field
-  names are unchanged. Toast, loading, empty, error, dialog, and ARIA labels are
-  all Persian.
-- **Tests**: Vitest queries assert the Persian UI labels/messages, plus
-  `src/lib/utils/format.test.ts` covers Persian formatting/parsing, and
-  `src/router.test.tsx` renders the real routes in jsdom with Persian queries.
+- **زبان و جهت**: `src/Document.tsx` مقدار
+  `<html lang="fa" dir="rtl" data-theme="light">` را رندر می‌کند و `index.html`
+  پیش‌رندر شده این ویژگی‌ها را حفظ می‌کند. فارسی تنها زبان رابط کاربری است و هیچ
+  تشخیص locale یا تغییردهندهٔ زبان وجود ندارد.
+- **قلم‌ها**: `src/App.css` هشت قاعدهٔ `@font-face` برای خانوادهٔ محلی **Pofak**
+  از `src/styles/Pofak/` اعلان می‌کند (Tanin/Thin 100، UltraLight 200، Light 300،
+  Regular 400، Medium 500، DemiBold 600، ExtraBold 700، Black 900).
+  `--font-sans-stack` با `'Pofak'` شروع می‌شود تا همهٔ کاربردهای `font-sans` در
+  Tailwind و بدنهٔ سند از Pofak استفاده کنند. Vite فایل‌های TTF را با نام‌های
+  هش‌دار در `dist/client/assets` قرار می‌دهد.
+- **چیدمان**: مؤلفه‌ها از ابزارهای منطقی Tailwind (`ms-*`، `me-*`، `ps-*`،
+  `pe-*`، `start-*`، `end-*`، `border-s`/`border-e`، `text-start`/`text-end`)
+  به‌جای کلاس‌های فیزیکی چپ/راست استفاده می‌کنند. نوار کناری دسکتاپ در inline
+  start (سمت راست در RTL) قرار دارد؛ کشوی موبایل `start-0` با `border-e` است؛
+  انتخابگر پوسته در هدر آیکون‌ها را در start/end منطقی می‌گذارد؛ پسوند فیلد متنی
+  در `end-0` قرار دارد. آیکون‌های جهت‌دار (`IconLogout`، `IconRotateCcw`،
+  `IconRefresh`) با ابزار `icon-flip-rtl` در RTL آینه می‌شوند و لینک نمای کلی از
+  پیکان رو به چپ استفاده می‌کند. آیکون‌های غیرجهت‌دار آینه نمی‌شوند.
+- **متن دوجهته**: رشته‌های فنی (مسیر نقاط پایانی، نشانی پایهٔ API، شناسه‌های
+  درخواست، کدهای خام دلیل/سند، قطعه‌کدهای متغیر محیطی) در `<bdi dir="ltr">` یا
+  با `dir="ltr"` قرار می‌گیرند تا جملهٔ فارسی را به‌هم نریزند. فیلدهای عددی
+  آستانه/بازنویسی از `dir="ltr"` با متن وسط‌چین استفاده می‌کنند و ارقام فارسی یا
+  لاتین را می‌پذیرند.
+- **اعداد و تاریخ‌ها**: `src/lib/utils/format.ts` قالب‌بندی فارسی را متمرکز می‌کند:
+  `Intl.NumberFormat('fa-IR', …)` برای اعداد و درصدها،
+  `Intl.DateTimeFormat('fa-IR', { calendar: 'persian', … })` برای تاریخ‌ها،
+  یکاهای فارسی حجم فایل، `toPersianDigits`/`toLatinDigits` و
+  `parseLocalizedNumber` برای ورودی اعشاری بومی‌شده. بارهای API اعداد استاندارد
+  جاوااسکریپت را حفظ می‌کنند؛ شناسه‌های مرجع که با ارقام فارسی وارد شوند پیش از
+  اعتبارسنجی و ارسال به ارقام ASCII نرمال می‌شوند.
+- **ترجمه‌ها**: رشته‌های رابط کاربری در فایل‌های مؤلفه/مسیر و فراداده‌های قابلیت
+  (`thresholdFields`، `referenceFieldDefinitions`، `PORTRAIT_REASON_INFO`،
+  `DECISION_INFO`، `FIELD_STATUS_INFO`، برچسب‌های پوسته) قرار دارند. اسکیماهای
+  Zod پیام‌های اعتبارسنجی فارسی تولید می‌کنند. `src/lib/api/api-error.ts` شکل‌های
+  خطای FastAPI (جزئیات رشته‌ای و فهرست خطاهای اعتبارسنجی) را به پیام‌ها و
+  برچسب‌های فیلد فارسی نگاشت می‌کند و برای جزئیات ناشناخته پیام جایگزین فارسی
+  دارد؛ بارهای خام API و نام فیلدها تغییر نمی‌کنند. برچسب‌های Toast، بارگذاری،
+  خالی، خطا، دیالوگ و ARIA همگی فارسی هستند.
+- **تست‌ها**: پرس‌وجوهای Vitest برچسب‌ها و پیام‌های فارسی رابط کاربری را بررسی
+  می‌کنند؛ `src/lib/utils/format.test.ts` قالب‌بندی و تجزیهٔ فارسی را پوشش می‌دهد
+  و `src/router.test.tsx` مسیرهای واقعی را در jsdom با پرس‌وجوهای فارسی رندر
+  می‌کند.
 
-## Build and Runtime Model
+## مدل ساخت و اجرا
 
-`vite.config.ts` uses `@solidjs/vite-plugin` in turnkey client mode
-(`start: true`) and Tailwind CSS 4. `src/Document.tsx` provides the HTML shell
-(metadata, theme initialization script, hydration script) while `src/App.tsx`
-exports the root component. `vite build` produces:
+`vite.config.ts` از `@solidjs/vite-plugin` در حالت کلاینت turnkey
+(`start: true`) و Tailwind CSS 4 استفاده می‌کند. `src/Document.tsx` پوستهٔ HTML
+(فراداده، اسکریپت مقداردهی اولیهٔ پوسته، اسکریپت hydration) را فراهم می‌کند و
+`src/App.tsx` مؤلفهٔ ریشه را صادر می‌نماید. `vite build` موارد زیر را تولید می‌کند:
 
-- `dist/client/` — static HTML shell, hashed JS/CSS chunks, favicon. No server
-  runtime is required.
-- `dist/server/` — the prerender helper generated by the plugin; not needed for
-  static hosting.
+- `dist/client/` — پوستهٔ HTML استاتیک، قطعه‌های JS/CSS هش‌دار، فاویکون و
+  فایل‌های قلم Pofak. هیچ زمان اجرای سروری لازم نیست.
+- `dist/server/` — کمک‌تابع پیش‌رندر تولیدشده توسط افزونه که برای میزبانی استاتیک
+  لازم نیست.
 
-At runtime `App.tsx` validates configuration before rendering providers. If
-`VITE_API_BASE_URL` is missing or invalid, a Persian configuration error screen
-explains how to fix `.env` and the router/providers are not mounted.
+در زمان اجرا، `App.tsx` پیش از رندر Providerها پیکربندی را اعتبارسنجی می‌کند. اگر
+`VITE_API_BASE_URL` وجود نداشته یا نامعتبر باشد، صفحهٔ خطای پیکربندی فارسی نحوهٔ
+اصلاح `.env` را توضیح می‌دهد و روتر و Providerها نصب نمی‌شوند.
+
+</div>
